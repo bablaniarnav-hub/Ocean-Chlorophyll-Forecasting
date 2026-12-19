@@ -1,0 +1,61 @@
+horizon,approach,model,MAPE_pct_tuned,MAPE_pct_untuned,R2_tuned,R2_untuned
+0,A: past chlorophyll,CatBoost,23.987,25.251,0.927,0.923
+0,A: past chlorophyll,Extra Trees,23.043,23.031,0.934,0.934
+0,A: past chlorophyll,LightGBM,23.357,26.107,0.924,0.913
+0,A: past chlorophyll,Random Forest,24.842,25.219,0.921,0.919
+0,A: past chlorophyll,XGBoost,24.131,25.371,0.922,0.922
+0,B: + environment,CatBoost,22.76,22.342,0.934,0.935
+0,B: + environment,Extra Trees,22.034,22.052,0.939,0.938
+0,B: + environment,LightGBM,25.011,24.006,0.926,0.93
+0,B: + environment,Random Forest,23.699,24.637,0.931,0.925
+0,B: + environment,XGBoost,22.953,23.246,0.935,0.935
+1,A: past chlorophyll,CatBoost,23.987,25.251,0.927,0.923
+1,A: past chlorophyll,Extra Trees,23.043,23.031,0.934,0.934
+1,A: past chlorophyll,LightGBM,23.357,26.107,0.924,0.913
+1,A: past chlorophyll,Random Forest,24.842,25.219,0.921,0.919
+1,A: past chlorophyll,XGBoost,24.131,25.371,0.922,0.922
+1,B: + environment,CatBoost,23.976,24.302,0.93,0.93
+1,B: + environment,Extra Trees,23.409,23.319,0.934,0.934
+1,B: + environment,LightGBM,24.685,25.296,0.927,0.923
+1,B: + environment,Random Forest,24.521,26.36,0.929,0.917
+1,B: + environment,XGBoost,24.714,24.076,0.926,0.929
+3,A: past chlorophyll,CatBoost,23.962,24.502,0.926,0.927
+3,A: past chlorophyll,Extra Trees,23.458,23.64,0.932,0.93
+3,A: past chlorophyll,LightGBM,23.529,24.842,0.925,0.921
+3,A: past chlorophyll,Random Forest,24.008,23.794,0.926,0.927
+3,A: past chlorophyll,XGBoost,23.934,24.372,0.922,0.922
+3,B: + environment,CatBoost,24.009,24.708,0.925,0.921
+3,B: + environment,Extra Trees,24.607,24.718,0.925,0.925
+3,B: + environment,LightGBM,25.895,24.961,0.919,0.921
+3,B: + environment,Random Forest,25.384,25.315,0.921,0.919
+3,B: + environment,XGBoost,24.188,25.867,0.924,0.917
+6,A: past chlorophyll,CatBoost,22.577,22.797,0.929,0.927
+6,A: past chlorophyll,Extra Trees,22.432,22.281,0.931,0.931
+6,A: past chlorophyll,LightGBM,23.634,23.269,0.92,0.92
+6,A: past chlorophyll,Random Forest,23.772,23.564,0.92,0.92
+6,A: past chlorophyll,XGBoost,23.11,22.674,0.925,0.926
+6,B: + environment,CatBoost,25.294,24.881,0.925,0.924
+6,B: + environment,Extra Trees,22.997,22.947,0.931,0.931
+6,B: + environment,LightGBM,24.342,24.072,0.927,0.927
+6,B: + environment,Random Forest,24.157,23.914,0.929,0.928
+6,B: + environment,XGBoost,23.656,23.868,0.929,0.927
+9,A: past chlorophyll,CatBoost,26.853,27.008,0.915,0.912
+9,A: past chlorophyll,Extra Trees,27.493,27.195,0.916,0.918
+9,A: past chlorophyll,LightGBM,30.427,30.313,0.895,0.899
+9,A: past chlorophyll,Random Forest,33.566,34.118,0.879,0.875
+9,A: past chlorophyll,XGBoost,30.545,29.74,0.893,0.896
+9,B: + environment,CatBoost,27.558,26.902,0.913,0.915
+9,B: + environment,Extra Trees,26.285,25.756,0.92,0.922
+9,B: + environment,LightGBM,27.02,27.226,0.913,0.912
+9,B: + environment,Random Forest,26.458,26.479,0.917,0.914
+9,B: + environment,XGBoost,27.083,27.859,0.912,0.91
+12,A: past chlorophyll,CatBoost,25.397,26.963,0.919,0.912
+12,A: past chlorophyll,Extra Trees,25.169,25.238,0.923,0.922
+12,A: past chlorophyll,LightGBM,26.503,28.242,0.915,0.903
+12,A: past chlorophyll,Random Forest,25.705,26.91,0.918,0.908
+12,A: past chlorophyll,XGBoost,25.288,27.978,0.921,0.906
+12,B: + environment,CatBoost,24.998,26.839,0.925,0.919
+12,B: + environment,Extra Trees,25.454,24.582,0.922,0.927
+12,B: + environment,LightGBM,25.307,27.04,0.923,0.916
+12,B: + environment,Random Forest,25.045,25.035,0.925,0.92
+12,B: + environment,XGBoost,26.084,26.312,0.922,0.919

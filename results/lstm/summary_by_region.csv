@@ -1,0 +1,61 @@
+horizon,approach,region,R2_LSTM,MAPE_pct_LSTM,R2_best_tree,MAPE_pct_best_tree,R2_climatology,MAPE_pct_climatology,n_test_months
+0,A: past chlorophyll,Barents Sea,-0.208,56.773,0.156,42.105,0.18,42.472,24
+0,A: past chlorophyll,East China Sea,0.388,36.067,0.439,34.683,0.113,50.868,60
+0,A: past chlorophyll,Florida Keys,0.358,17.043,0.489,14.647,0.388,16.275,60
+0,A: past chlorophyll,Hawaii (offshore),0.51,7.064,0.491,7.496,0.545,7.018,60
+0,A: past chlorophyll,North Sea,0.638,28.601,0.658,28.24,0.677,28.422,54
+0,B: + environment,Barents Sea,-0.194,58.013,-0.026,48.367,0.18,42.472,24
+0,B: + environment,East China Sea,0.5,29.366,0.49,30.656,0.113,50.868,60
+0,B: + environment,Florida Keys,0.395,16.635,0.364,16.192,0.388,16.275,60
+0,B: + environment,Hawaii (offshore),0.634,6.345,0.589,6.552,0.545,7.018,60
+0,B: + environment,North Sea,0.675,30.083,0.706,27.915,0.677,28.422,54
+1,A: past chlorophyll,Barents Sea,-0.075,51.236,0.156,42.105,0.18,42.472,24
+1,A: past chlorophyll,East China Sea,0.383,34.384,0.439,34.683,0.113,50.868,60
+1,A: past chlorophyll,Florida Keys,0.432,15.548,0.489,14.647,0.388,16.275,60
+1,A: past chlorophyll,Hawaii (offshore),0.554,6.938,0.491,7.496,0.545,7.018,60
+1,A: past chlorophyll,North Sea,0.6,29.347,0.658,28.24,0.677,28.422,54
+1,B: + environment,Barents Sea,-0.597,65.147,-0.024,46.862,0.18,42.472,24
+1,B: + environment,East China Sea,0.072,46.613,0.408,35.598,0.113,50.868,60
+1,B: + environment,Florida Keys,0.234,19.591,0.413,16.009,0.388,16.275,60
+1,B: + environment,Hawaii (offshore),0.508,7.374,0.447,7.969,0.545,7.018,60
+1,B: + environment,North Sea,0.631,30.084,0.601,31.055,0.677,28.422,54
+3,A: past chlorophyll,Barents Sea,-0.187,55.545,0.145,44.16,0.205,38.906,14
+3,A: past chlorophyll,East China Sea,0.201,40.821,0.28,39.944,0.113,50.868,60
+3,A: past chlorophyll,Florida Keys,0.101,20.169,0.401,15.997,0.388,16.275,60
+3,A: past chlorophyll,Hawaii (offshore),0.512,7.196,0.555,6.84,0.545,7.018,60
+3,A: past chlorophyll,North Sea,0.627,29.202,0.676,26.524,0.655,28.702,54
+3,B: + environment,Barents Sea,-0.004,47.525,0.234,41.471,0.205,38.906,14
+3,B: + environment,East China Sea,0.29,37.515,0.143,42.975,0.113,50.868,60
+3,B: + environment,Florida Keys,0.316,18.182,0.386,16.717,0.388,16.275,60
+3,B: + environment,Hawaii (offshore),0.494,7.335,0.464,7.934,0.545,7.018,60
+3,B: + environment,North Sea,0.544,33.268,0.671,27.117,0.655,28.702,54
+6,A: past chlorophyll,Barents Sea,-0.401,109.023,0.163,33.13,-1.535,211.385,8
+6,A: past chlorophyll,East China Sea,0.208,42.776,0.314,34.808,0.113,50.868,60
+6,A: past chlorophyll,Florida Keys,0.359,17.404,0.28,17.703,0.388,16.275,60
+6,A: past chlorophyll,Hawaii (offshore),0.408,8.852,0.551,6.994,0.545,7.018,60
+6,A: past chlorophyll,North Sea,0.624,28.048,0.57,30.153,0.654,28.669,54
+6,B: + environment,Barents Sea,-0.69,134.33,0.058,36.628,-1.535,211.385,8
+6,B: + environment,East China Sea,0.316,36.792,0.29,38.662,0.113,50.868,60
+6,B: + environment,Florida Keys,0.372,17.233,0.328,17.222,0.388,16.275,60
+6,B: + environment,Hawaii (offshore),0.428,8.042,0.446,8.068,0.545,7.018,60
+6,B: + environment,North Sea,0.521,30.162,0.658,26.576,0.654,28.669,54
+9,A: past chlorophyll,Barents Sea,0.396,71.662,0.374,76.056,-0.085,138.689,23
+9,A: past chlorophyll,East China Sea,0.126,40.076,0.256,40.766,0.113,50.868,60
+9,A: past chlorophyll,Florida Keys,0.358,16.795,0.373,17.558,0.388,16.275,60
+9,A: past chlorophyll,Hawaii (offshore),0.487,7.55,0.538,7.22,0.545,7.018,60
+9,A: past chlorophyll,North Sea,0.636,29.334,0.721,25.624,0.677,30.072,54
+9,B: + environment,Barents Sea,0.527,60.255,0.426,66.606,-0.085,138.689,23
+9,B: + environment,East China Sea,0.35,35.482,0.272,40.523,0.113,50.868,60
+9,B: + environment,Florida Keys,0.348,17.713,0.377,17.315,0.388,16.275,60
+9,B: + environment,Hawaii (offshore),0.433,7.853,0.502,7.488,0.545,7.018,60
+9,B: + environment,North Sea,0.638,30.612,0.745,24.144,0.677,30.072,54
+12,A: past chlorophyll,Barents Sea,0.047,58.857,0.234,46.868,0.032,64.622,27
+12,A: past chlorophyll,East China Sea,0.251,40.033,0.175,42.269,0.113,50.868,60
+12,A: past chlorophyll,Florida Keys,0.376,16.188,0.379,16.687,0.388,16.275,60
+12,A: past chlorophyll,Hawaii (offshore),0.366,8.442,0.516,7.428,0.545,7.018,60
+12,A: past chlorophyll,North Sea,0.699,25.15,0.732,24.428,0.739,24.534,52
+12,B: + environment,Barents Sea,0.205,51.458,0.102,52.64,0.032,64.622,27
+12,B: + environment,East China Sea,0.284,36.768,0.239,39.905,0.113,50.868,60
+12,B: + environment,Florida Keys,0.267,19.704,0.368,17.201,0.388,16.275,60
+12,B: + environment,Hawaii (offshore),0.546,6.814,0.49,7.603,0.545,7.018,60
+12,B: + environment,North Sea,0.733,24.785,0.735,24.785,0.739,24.534,52

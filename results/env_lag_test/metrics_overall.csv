@@ -1,0 +1,121 @@
+horizon,features,model,R2,MAPE_pct,n
+0,A,Random Forest,0.9188,25.2194,258
+0,A,Extra Trees,0.9339,23.0306,258
+0,A,XGBoost,0.9211,25.1923,258
+0,A,LightGBM,0.9126,26.1070,258
+0,A,CatBoost,0.9229,25.2511,258
+0,B,Random Forest,0.9249,24.6368,258
+0,B,Extra Trees,0.9379,22.0523,258
+0,B,XGBoost,0.9358,23.1347,258
+0,B,LightGBM,0.9298,24.0062,258
+0,B,CatBoost,0.9353,22.3415,258
+0,B+lags 1-2,Random Forest,0.9272,24.3186,258
+0,B+lags 1-2,Extra Trees,0.9375,22.3866,258
+0,B+lags 1-2,XGBoost,0.9380,22.4955,258
+0,B+lags 1-2,LightGBM,0.9348,23.2941,258
+0,B+lags 1-2,CatBoost,0.9389,22.2031,258
+0,"B+lags 1,2,12",Random Forest,0.9289,23.6181,258
+0,"B+lags 1,2,12",Extra Trees,0.9387,21.9376,258
+0,"B+lags 1,2,12",XGBoost,0.9379,21.9557,258
+0,"B+lags 1,2,12",LightGBM,0.9404,21.7411,258
+0,"B+lags 1,2,12",CatBoost,0.9394,21.6458,258
+1,A,Random Forest,0.9188,25.2194,258
+1,A,Extra Trees,0.9339,23.0306,258
+1,A,XGBoost,0.9211,25.1923,258
+1,A,LightGBM,0.9126,26.1070,258
+1,A,CatBoost,0.9229,25.2511,258
+1,B,Random Forest,0.9171,26.3599,258
+1,B,Extra Trees,0.9337,23.3190,258
+1,B,XGBoost,0.9276,24.4772,258
+1,B,LightGBM,0.9234,25.2959,258
+1,B,CatBoost,0.9296,24.3019,258
+1,B+lags 1-2,Random Forest,0.9212,26.0502,258
+1,B+lags 1-2,Extra Trees,0.9333,23.8120,258
+1,B+lags 1-2,XGBoost,0.9313,23.8131,258
+1,B+lags 1-2,LightGBM,0.9277,24.1456,258
+1,B+lags 1-2,CatBoost,0.9340,23.1898,258
+1,"B+lags 1,2,12",Random Forest,0.9218,25.7572,258
+1,"B+lags 1,2,12",Extra Trees,0.9330,23.7808,258
+1,"B+lags 1,2,12",XGBoost,0.9312,23.5859,258
+1,"B+lags 1,2,12",LightGBM,0.9281,24.2050,258
+1,"B+lags 1,2,12",CatBoost,0.9302,24.1117,258
+3,A,Random Forest,0.9269,23.7935,248
+3,A,Extra Trees,0.9302,23.6399,248
+3,A,XGBoost,0.9249,23.6967,248
+3,A,LightGBM,0.9212,24.8423,248
+3,A,CatBoost,0.9269,24.5017,248
+3,B,Random Forest,0.9193,25.3152,248
+3,B,Extra Trees,0.9247,24.7178,248
+3,B,XGBoost,0.9170,25.8909,248
+3,B,LightGBM,0.9209,24.9607,248
+3,B,CatBoost,0.9209,24.7081,248
+3,B+lags 1-2,Random Forest,0.9243,25.7639,248
+3,B+lags 1-2,Extra Trees,0.9269,25.2968,248
+3,B+lags 1-2,XGBoost,0.9205,26.2676,248
+3,B+lags 1-2,LightGBM,0.9217,25.8059,248
+3,B+lags 1-2,CatBoost,0.9169,25.9950,248
+3,"B+lags 1,2,12",Random Forest,0.9258,25.6412,248
+3,"B+lags 1,2,12",Extra Trees,0.9271,25.4740,248
+3,"B+lags 1,2,12",XGBoost,0.9239,25.5993,248
+3,"B+lags 1,2,12",LightGBM,0.9235,25.5104,248
+3,"B+lags 1,2,12",CatBoost,0.9158,26.4582,248
+6,A,Random Forest,0.9204,23.5644,242
+6,A,Extra Trees,0.9307,22.2807,242
+6,A,XGBoost,0.9250,22.6808,242
+6,A,LightGBM,0.9203,23.2689,242
+6,A,CatBoost,0.9266,22.7973,242
+6,B,Random Forest,0.9279,23.9135,242
+6,B,Extra Trees,0.9307,22.9470,242
+6,B,XGBoost,0.9272,23.8030,242
+6,B,LightGBM,0.9270,24.0724,242
+6,B,CatBoost,0.9241,24.8814,242
+6,B+lags 1-2,Random Forest,0.9283,24.1862,242
+6,B+lags 1-2,Extra Trees,0.9279,23.9401,242
+6,B+lags 1-2,XGBoost,0.9203,24.9585,242
+6,B+lags 1-2,LightGBM,0.9183,24.7958,242
+6,B+lags 1-2,CatBoost,0.9189,25.2656,242
+6,"B+lags 1,2,12",Random Forest,0.9200,27.0681,242
+6,"B+lags 1,2,12",Extra Trees,0.9271,24.3574,242
+6,"B+lags 1,2,12",XGBoost,0.9177,26.6269,242
+6,"B+lags 1,2,12",LightGBM,0.9172,26.6204,242
+6,"B+lags 1,2,12",CatBoost,0.9199,26.2548,242
+9,A,Random Forest,0.8747,34.1183,257
+9,A,Extra Trees,0.9175,27.1947,257
+9,A,XGBoost,0.8941,30.2831,257
+9,A,LightGBM,0.8994,30.3129,257
+9,A,CatBoost,0.9123,27.0081,257
+9,B,Random Forest,0.9137,26.4793,257
+9,B,Extra Trees,0.9218,25.7561,257
+9,B,XGBoost,0.9062,28.5922,257
+9,B,LightGBM,0.9118,27.2256,257
+9,B,CatBoost,0.9146,26.9019,257
+9,B+lags 1-2,Random Forest,0.9125,26.2861,257
+9,B+lags 1-2,Extra Trees,0.9207,25.9024,257
+9,B+lags 1-2,XGBoost,0.9120,27.8005,257
+9,B+lags 1-2,LightGBM,0.9101,29.0552,257
+9,B+lags 1-2,CatBoost,0.9147,27.2333,257
+9,"B+lags 1,2,12",Random Forest,0.9157,26.0881,257
+9,"B+lags 1,2,12",Extra Trees,0.9196,26.2853,257
+9,"B+lags 1,2,12",XGBoost,0.9098,27.9991,257
+9,"B+lags 1,2,12",LightGBM,0.9111,28.3232,257
+9,"B+lags 1,2,12",CatBoost,0.9142,27.3926,257
+12,A,Random Forest,0.9076,26.9101,259
+12,A,Extra Trees,0.9218,25.2375,259
+12,A,XGBoost,0.9073,27.9336,259
+12,A,LightGBM,0.9031,28.2425,259
+12,A,CatBoost,0.9119,26.9631,259
+12,B,Random Forest,0.9196,25.0352,259
+12,B,Extra Trees,0.9271,24.5825,259
+12,B,XGBoost,0.9173,26.8871,259
+12,B,LightGBM,0.9156,27.0402,259
+12,B,CatBoost,0.9186,26.8391,259
+12,B+lags 1-2,Random Forest,0.9185,25.7841,259
+12,B+lags 1-2,Extra Trees,0.9260,24.9692,259
+12,B+lags 1-2,XGBoost,0.9182,26.9853,259
+12,B+lags 1-2,LightGBM,0.9143,27.3268,259
+12,B+lags 1-2,CatBoost,0.9202,26.3439,259
+12,"B+lags 1,2,12",Random Forest,0.9198,25.8382,259
+12,"B+lags 1,2,12",Extra Trees,0.9260,25.0866,259
+12,"B+lags 1,2,12",XGBoost,0.9133,27.7318,259
+12,"B+lags 1,2,12",LightGBM,0.9144,27.7953,259
+12,"B+lags 1,2,12",CatBoost,0.9174,26.6344,259

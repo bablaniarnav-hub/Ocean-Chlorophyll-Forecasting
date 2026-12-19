@@ -1,0 +1,14 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+catboost_info/
+
+# Local editor / assistant settings
+.claude/
+.vscode/
+
+# Credentials (never commit)
+.env
+*.netrc
+.copernicusmarine/

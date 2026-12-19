@@ -1,0 +1,37 @@
+horizon,approach,model,R2,RMSE_log10,MAPE_pct,n_test
+0,A: past chlorophyll,Best tree model,0.9343,0.1348,23.0428,258.0000
+0,A: past chlorophyll,Climatology,0.9193,0.1494,27.1467,258.0000
+0,A: past chlorophyll,LSTM,0.9230,0.1459,25.2613,258.0000
+0,B: + environment,Best tree model,0.9344,0.1347,22.7604,258.0000
+0,B: + environment,Climatology,0.9193,0.1494,27.1467,258.0000
+0,B: + environment,LSTM,0.9311,0.1380,23.8664,258.0000
+1,A: past chlorophyll,Best tree model,0.9343,0.1348,23.0428,258.0000
+1,A: past chlorophyll,Climatology,0.9193,0.1494,27.1467,258.0000
+1,A: past chlorophyll,LSTM,0.9243,0.1447,24.1343,258.0000
+1,B: + environment,Best tree model,0.9258,0.1432,24.7140,258.0000
+1,B: + environment,Climatology,0.9193,0.1494,27.1467,258.0000
+1,B: + environment,LSTM,0.8995,0.1667,29.4682,258.0000
+3,A: past chlorophyll,Best tree model,0.9316,0.1380,23.4574,248.0000
+3,A: past chlorophyll,Climatology,0.9232,0.1463,26.3882,248.0000
+3,A: past chlorophyll,LSTM,0.9177,0.1514,25.9908,248.0000
+3,B: + environment,Best tree model,0.9253,0.1443,24.6068,248.0000
+3,B: + environment,Climatology,0.9232,0.1463,26.3882,248.0000
+3,B: + environment,LSTM,0.9231,0.1464,25.1761,248.0000
+6,A: past chlorophyll,Best tree model,0.9288,0.1444,22.5770,242.0000
+6,A: past chlorophyll,Climatology,0.9076,0.1645,31.7725,242.0000
+6,A: past chlorophyll,LSTM,0.9213,0.1519,26.9782,242.0000
+6,B: + environment,Best tree model,0.9310,0.1422,22.9970,242.0000
+6,B: + environment,Climatology,0.9076,0.1645,31.7725,242.0000
+6,B: + environment,LSTM,0.9190,0.1540,26.5597,242.0000
+9,A: past chlorophyll,Best tree model,0.9161,0.1545,27.4928,257.0000
+9,A: past chlorophyll,Climatology,0.8882,0.1784,36.0446,257.0000
+9,A: past chlorophyll,LSTM,0.9065,0.1632,27.6166,257.0000
+9,B: + environment,Best tree model,0.9202,0.1508,26.2851,257.0000
+9,B: + environment,Climatology,0.8882,0.1784,36.0446,257.0000
+9,B: + environment,LSTM,0.9219,0.1491,26.0769,257.0000
+12,A: past chlorophyll,Best tree model,0.9226,0.1484,25.1688,259.0000
+12,A: past chlorophyll,Climatology,0.9154,0.1551,28.8427,259.0000
+12,A: past chlorophyll,LSTM,0.9194,0.1514,26.1649,259.0000
+12,B: + environment,Best tree model,0.9222,0.1488,25.4540,259.0000
+12,B: + environment,Climatology,0.9154,0.1551,28.8427,259.0000
+12,B: + environment,LSTM,0.9254,0.1457,25.0014,259.0000

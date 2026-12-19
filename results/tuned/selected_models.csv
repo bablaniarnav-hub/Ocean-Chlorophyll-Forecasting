@@ -1,0 +1,13 @@
+horizon,approach,model
+0,A: past chlorophyll,Extra Trees
+0,B: + environment,CatBoost
+1,A: past chlorophyll,Extra Trees
+1,B: + environment,XGBoost
+3,A: past chlorophyll,Extra Trees
+3,B: + environment,Extra Trees
+6,A: past chlorophyll,CatBoost
+6,B: + environment,Extra Trees
+9,A: past chlorophyll,Extra Trees
+9,B: + environment,Extra Trees
+12,A: past chlorophyll,Extra Trees
+12,B: + environment,Extra Trees

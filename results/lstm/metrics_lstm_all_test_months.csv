@@ -1,0 +1,13 @@
+horizon,approach,R2,RMSE_log10,MAPE_pct,n_test
+0,A: past chlorophyll,0.9093,0.1589,28.5627,278.0000
+0,B: + environment,0.9215,0.1479,26.3547,278.0000
+1,A: past chlorophyll,0.9120,0.1565,27.0582,278.0000
+1,B: + environment,0.8205,0.2236,49.9897,278.0000
+3,A: past chlorophyll,0.8835,0.1801,34.0599,278.0000
+3,B: + environment,0.8967,0.1696,30.9417,278.0000
+6,A: past chlorophyll,0.9042,0.1633,29.4203,278.0000
+6,B: + environment,0.9016,0.1655,28.8362,278.0000
+9,A: past chlorophyll,0.8982,0.1684,28.5678,278.0000
+9,B: + environment,0.9157,0.1532,26.7009,278.0000
+12,A: past chlorophyll,0.9055,0.1622,28.9699,278.0000
+12,B: + environment,0.9140,0.1547,27.0061,278.0000

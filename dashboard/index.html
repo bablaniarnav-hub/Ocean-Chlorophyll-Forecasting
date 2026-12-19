@@ -1,0 +1,810 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.oc { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.oc h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.oc h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.oc h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.oc p, .oc figure { margin: 0; }
+.oc figcaption { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: 4px; }
+.oc-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.oc-lede { max-width: 72ch; }
+.oc-section { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.oc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.oc-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-lg); }
+.oc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.oc-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: flex; flex-direction: column; gap: 2px; }
+.oc-tile-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.oc-chart { position: relative; width: 100%; min-height: 220px; }
+.oc-chart.map { min-height: 140px; }
+.oc-chart.short { min-height: 140px; }
+.oc-chart.legendbar { min-height: 44px; }
+.oc-chart.tall { min-height: 320px; }
+.oc-chart svg { display: block; overflow: visible; }
+.oc-axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.oc-axis path, .oc-axis line { stroke: var(--cds-chart-axis); }
+.oc-gridl line { stroke: var(--cds-chart-grid); }
+.oc-gridl path { display: none; }
+.oc-ref { stroke: var(--cds-chart-reference); stroke-dasharray: 4 3; }
+.oc-reflabel { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.oc-vlabel { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+.oc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 5; display: flex; flex-direction: column; gap: 2px; }
+.oc-tip-title { color: var(--cds-text-secondary); }
+.oc-tip .oc-sw { margin-right: 6px; }
+.oc-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); list-style: none; padding: 0; margin: 0; }
+.oc-legend li { display: flex; align-items: center; gap: 6px; }
+.oc-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.oc-sw.line { height: 3px; width: 14px; border-radius: 2px; }
+.oc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-md); justify-content: space-between; }
+.oc-table-wrap { overflow-x: auto; }
+.oc table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.oc th, .oc td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); }
+.oc th:first-child, .oc td:first-child { text-align: left; }
+.oc th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); vertical-align: bottom; }
+.oc details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.oc details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.oc-err { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+.oc-panels { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+@media print { .oc-card, .oc-tile { break-inside: avoid; } }
+</style>
+
+<div class="oc" data-read lang="en">
+
+<header id="top" class="oc-section">
+  <h1>Ocean data overview: chlorophyll-a and its drivers</h1>
+  <p class="oc-lede" id="takeaway">At five sample sites, median model surface chlorophyll-a ranges from <b data-draw="hl" data-source="headline" data-field="low_chl" data-row="0" class="dash-skeleton">—</b> mg/m³ at the <span data-draw="hl" data-source="headline" data-field="low_site" data-row="0" class="dash-skeleton">—</span> site to <b data-draw="hl" data-source="headline" data-field="high_chl" data-row="0" class="dash-skeleton">—</b> mg/m³ at the <span data-draw="hl" data-source="headline" data-field="high_site" data-row="0" class="dash-skeleton">—</span> site. The strongest seasonal bloom is at the <span data-draw="hl" data-source="headline" data-field="swing_site" data-row="0" class="dash-skeleton">—</span> site, where the average <span data-draw="hl" data-source="headline" data-field="peak_month" data-row="0" class="dash-skeleton">—</span> is <b data-draw="hl" data-source="headline" data-field="swing_ratio" data-row="0" class="dash-skeleton">—</b>× its lowest month.</p>
+  <p class="oc-muted oc-lede">This page summarizes the three public sources for the project. The Copernicus model supplies the target (chlorophyll-a) and nutrient and oxygen features. NOAA Coral Reef Watch supplies sea surface temperature. OBIS shows which phytoplankton groups have been recorded, and where.</p>
+</header>
+
+<section id="copernicus" class="oc-section">
+  <h2>1 · Copernicus Marine: global biogeochemistry model</h2>
+  <p class="oc-muted oc-lede">Product GLOBAL_MULTIYEAR_BGC_001_029: a 0.25° monthly model reanalysis. All values here are from the surface layer. Units are mg/m³ for chlorophyll-a and mmol/m³ for nitrate and dissolved oxygen.</p>
+
+  <div class="oc-card" id="chl-maps">
+    <h3>Surface chlorophyll-a, March vs September 2024</h3>
+    <p class="oc-muted">One model value every 8° of latitude and longitude. Blank cells are land or sea ice. Circles mark the five sample sites. Log color scale.</p>
+    <div class="oc-grid2">
+      <figure><figcaption>March 2024</figcaption><div class="oc-chart map dash-skeleton" data-draw="map-mar" data-source="cmems_grid cmems_sites"></div></figure>
+      <figure><figcaption>September 2024</figcaption><div class="oc-chart map dash-skeleton" data-draw="map-sep" data-source="cmems_grid cmems_sites"></div></figure>
+    </div>
+    <div class="oc-chart legendbar dash-skeleton" data-draw="map-legend" data-source="cmems_grid"></div>
+  </div>
+
+  <div class="oc-card" id="seasonal-cycle">
+    <h3>Average seasonal cycle of chlorophyll-a at the five sites (2003–2024)</h3>
+    <p class="oc-muted">Monthly mean chlorophyll-a (mg/m³) for each calendar month. Log scale, so equal steps mean equal ratios.</p>
+    <ul class="oc-legend">
+      <li><span class="oc-sw line" data-swatch="0"></span>Barents Sea</li>
+      <li><span class="oc-sw line" data-swatch="1"></span>North Sea</li>
+      <li><span class="oc-sw line" data-swatch="2"></span>East China Sea</li>
+      <li><span class="oc-sw line" data-swatch="3"></span>Hawaii (offshore)</li>
+      <li><span class="oc-sw line" data-swatch="4"></span>Florida Keys</li>
+    </ul>
+    <div class="oc-chart tall dash-skeleton" data-draw="clim-chart" data-source="chl_clim"></div>
+  </div>
+
+  <div class="oc-card" id="site-explorer">
+    <div class="oc-row">
+      <h3>One site in detail</h3>
+      <select class="dash-select" id="site-select" aria-label="Site">
+        <option value="Barents Sea">Barents Sea (72°N, 35°E)</option>
+        <option value="North Sea">North Sea (55°N, 3°E)</option>
+        <option value="East China Sea">East China Sea (30°N, 124°E)</option>
+        <option value="Hawaii (offshore)">Hawaii, offshore (20.5°N, 158.5°W)</option>
+        <option value="Florida Keys">Florida Keys (24.4°N, 81.6°W)</option>
+      </select>
+    </div>
+    <figure><figcaption>Chlorophyll-a, monthly, 2003–2024 (mg/m³, log scale)</figcaption>
+      <div class="oc-chart dash-skeleton" data-draw="site-chl" data-source="cmems_sites"></div></figure>
+    <p class="oc-muted">Chlorophyll-a beside two candidate features, 2015–2024. Each panel has its own scale.</p>
+    <div class="oc-panels">
+      <figure><figcaption>Chlorophyll-a (mg/m³, log scale)</figcaption><div class="oc-chart short dash-skeleton" data-draw="drv-chl" data-source="cmems_sites"></div></figure>
+      <figure><figcaption>Nitrate (mmol/m³)</figcaption><div class="oc-chart short dash-skeleton" data-draw="drv-no3" data-source="cmems_sites"></div></figure>
+      <figure><figcaption>Dissolved oxygen (mmol/m³)</figcaption><div class="oc-chart short dash-skeleton" data-draw="drv-o2" data-source="cmems_sites"></div></figure>
+    </div>
+  </div>
+
+  <div class="oc-card" id="driver-correlations">
+    <h3>A first look at the research question: how closely do past values track this month's chlorophyll-a?</h3>
+    <p class="oc-muted">Pearson correlation (r) with log chlorophyll-a, monthly, 2015–2024. 1 means they move together perfectly, 0 means no linear relation, and a negative r means they move in opposite directions. Much of each r comes from the shared seasonal cycle, so treat this as a guide to which features may help, not as a model result.</p>
+    <div class="oc-table-wrap">
+      <table data-source="drivers_corr" data-row-key="site">
+        <thead><tr>
+          <th data-field="site">Site</th>
+          <th data-field="r_chl_prev">Last month's chlorophyll-a</th>
+          <th data-field="r_no3_prev">Last month's nitrate</th>
+          <th data-field="r_o2_prev">Last month's oxygen</th>
+          <th data-field="n">Months</th>
+        </tr></thead>
+        <tbody data-draw="corr-table"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="coralreefwatch" class="oc-section">
+  <h2>2 · NOAA Coral Reef Watch: sea surface temperature</h2>
+  <p class="oc-muted oc-lede">Daily 5 km satellite SST (CoralTemp) averaged over two reef "virtual stations", reduced here to monthly values. The Copernicus model has no SST, so this is where the temperature feature comes from.</p>
+  <p class="oc-lede">Peak heat stress on record: <b data-draw="crw-peak" data-source="crw_peaks" data-field="dhw_max" data-where="station=Florida%20Keys" class="dash-skeleton">—</b> °C-weeks in the Florida Keys (<span data-draw="crw-peak" data-source="crw_peaks" data-field="year" data-where="station=Florida%20Keys" class="dash-skeleton">—</span>) and <b data-draw="crw-peak" data-source="crw_peaks" data-field="dhw_max" data-where="station=Main%20Hawaiian%20Islands" class="dash-skeleton">—</b> °C-weeks around the Main Hawaiian Islands (<span data-draw="crw-peak" data-source="crw_peaks" data-field="year" data-where="station=Main%20Hawaiian%20Islands" class="dash-skeleton">—</span>).</p>
+
+  <div class="oc-card" id="sst-climatology">
+    <h3>Normal seasonal SST at each station</h3>
+    <p class="oc-muted">NOAA's long-term monthly mean SST (°C). The dashed line is each station's maximum monthly mean, the threshold that heat stress is measured against.</p>
+    <ul class="oc-legend">
+      <li><span class="oc-sw line" data-swatch="3"></span>Main Hawaiian Islands</li>
+      <li><span class="oc-sw line" data-swatch="4"></span>Florida Keys</li>
+    </ul>
+    <div class="oc-chart dash-skeleton" data-draw="sst-clim" data-source="crw_climatology"></div>
+  </div>
+
+  <div class="oc-card" id="sst-anomaly">
+    <h3>Monthly SST anomaly, 1985–2026</h3>
+    <p class="oc-muted">Difference from the normal for that time of year (°C). <span class="oc-sw" style="background:#ec4647"></span> warmer than normal, <span class="oc-sw" style="background:#257de0"></span> cooler.</p>
+    <div class="oc-grid2">
+      <figure><figcaption>Main Hawaiian Islands</figcaption><div class="oc-chart dash-skeleton" data-draw="anom" data-station="Main Hawaiian Islands" data-source="crw_monthly"></div></figure>
+      <figure><figcaption>Florida Keys</figcaption><div class="oc-chart dash-skeleton" data-draw="anom" data-station="Florida Keys" data-source="crw_monthly"></div></figure>
+    </div>
+  </div>
+
+  <div class="oc-card" id="dhw-annual">
+    <h3>Peak heat stress each year (Degree Heating Weeks)</h3>
+    <p class="oc-muted">Highest DHW reached in each year (°C-weeks). Dashed lines mark NOAA's bleaching alert levels at 4 and 8 °C-weeks.</p>
+    <div class="oc-grid2">
+      <figure><figcaption>Main Hawaiian Islands</figcaption><div class="oc-chart dash-skeleton" data-draw="dhw" data-station="Main Hawaiian Islands" data-source="dhw_annual"></div></figure>
+      <figure><figcaption>Florida Keys</figcaption><div class="oc-chart dash-skeleton" data-draw="dhw" data-station="Florida Keys" data-source="dhw_annual"></div></figure>
+    </div>
+  </div>
+</section>
+
+<section id="obis" class="oc-section">
+  <h2>3 · OBIS: phytoplankton occurrence records</h2>
+  <p class="oc-muted oc-lede">OBIS stores sightings ("this species was found here, on this date"), not concentrations. It can't be the target, but it shows which groups make up the phytoplankton and where sampling effort is concentrated.</p>
+  <div class="oc-tiles" id="obis-tiles">
+    <div class="oc-tile"><span class="oc-muted">Diatoms</span><span class="oc-tile-value dash-skeleton" data-draw="obis-num" data-source="obis_groups" data-field="records" data-where="group=Diatoms">—</span><span class="oc-muted"><span data-draw="obis-num" data-source="obis_groups" data-field="species" data-where="group=Diatoms" class="dash-skeleton">—</span> species</span></div>
+    <div class="oc-tile"><span class="oc-muted">Dinoflagellates</span><span class="oc-tile-value dash-skeleton" data-draw="obis-num" data-source="obis_groups" data-field="records" data-where="group=Dinoflagellates">—</span><span class="oc-muted"><span data-draw="obis-num" data-source="obis_groups" data-field="species" data-where="group=Dinoflagellates" class="dash-skeleton">—</span> species</span></div>
+    <div class="oc-tile"><span class="oc-muted">Haptophytes</span><span class="oc-tile-value dash-skeleton" data-draw="obis-num" data-source="obis_groups" data-field="records" data-where="group=Haptophytes">—</span><span class="oc-muted"><span data-draw="obis-num" data-source="obis_groups" data-field="species" data-where="group=Haptophytes" class="dash-skeleton">—</span> species</span></div>
+    <div class="oc-tile"><span class="oc-muted">Cyanobacteria</span><span class="oc-tile-value dash-skeleton" data-draw="obis-num" data-source="obis_groups" data-field="records" data-where="group=Cyanobacteria">—</span><span class="oc-muted"><span data-draw="obis-num" data-source="obis_groups" data-field="species" data-where="group=Cyanobacteria" class="dash-skeleton">—</span> species</span></div>
+  </div>
+  <p class="oc-muted">Total occurrence records per group, all years. Dinoflagellate counts include parasitic Syndiniales, most of them from DNA sampling.</p>
+
+  <div class="oc-card" id="obis-years">
+    <h3>Records per year, 1950–2025</h3>
+    <p class="oc-muted">Recent years look low partly because of reporting lag: surveys can take years to reach OBIS.</p>
+    <ul class="oc-legend">
+      <li><span class="oc-sw line" data-swatch="0"></span>Diatoms</li>
+      <li><span class="oc-sw line" data-swatch="1"></span>Dinoflagellates</li>
+      <li><span class="oc-sw line" data-swatch="2"></span>Haptophytes</li>
+      <li><span class="oc-sw line" data-swatch="5"></span>Cyanobacteria</li>
+    </ul>
+    <div class="oc-chart dash-skeleton" data-draw="obis-years" data-source="obis_years"></div>
+  </div>
+
+  <div class="oc-card" id="obis-map">
+    <h3>Where diatoms and dinoflagellates have been recorded</h3>
+    <p class="oc-muted">Records per grid cell (11.25° × 5.6°), log color scale. Sampling is heavily concentrated in the North Atlantic and around Europe, which matters if a model is trained in one region and applied in another.</p>
+    <div class="oc-chart map dash-skeleton" data-draw="obis-map" data-source="obis_grid"></div>
+    <div class="oc-chart legendbar dash-skeleton" data-draw="obis-legend" data-source="obis_grid"></div>
+  </div>
+
+  <div class="oc-card" id="obis-species">
+    <h3>Most-recorded diatom and dinoflagellate species</h3>
+    <ul class="oc-legend">
+      <li><span class="oc-sw" data-swatch="0"></span>Diatoms</li>
+      <li><span class="oc-sw" data-swatch="1"></span>Dinoflagellates</li>
+    </ul>
+    <div class="oc-chart tall dash-skeleton" data-draw="obis-species" data-source="obis_species"></div>
+  </div>
+</section>
+
+<details id="notes">
+  <summary>How these sources fit the project, and their limits</summary>
+  <ul>
+    <li><b>Target (chlorophyll-a):</b> Copernicus GLOBAL_MULTIYEAR_BGC_001_029. It is model output constrained by observations, not direct measurement, so a forecast trained on it predicts the model's chlorophyll. Satellite ocean-colour chlorophyll would be the observational check.</li>
+    <li><b>Features from the same product:</b> nitrate, phosphate, silicate, iron, dissolved oxygen, pH and primary production are all on the same 0.25° grid, which makes joining them simple.</li>
+    <li><b>Temperature:</b> the biogeochemistry product has no SST. The Coral Reef Watch stations shown cover reefs only. For open-ocean sites use the global CoralTemp grid that these stations are averaged from, or the Copernicus physics reanalysis.</li>
+    <li><b>Sunlight and salinity</b> are not in any of these three views; they come from a physics or radiation product.</li>
+    <li><b>OBIS</b> counts sightings, which depend on where scientists sampled. Use it for context or as a check on which groups dominate a region, not as a predictor of concentration.</li>
+    <li><b>How this page was sampled:</b> Copernicus values were read point by point from the Copernicus map service, at five sites and on a coarse 8° grid. Coral Reef Watch values are monthly means of the daily station files. OBIS figures come from its public statistics service.</li>
+  </ul>
+</details>
+
+</div>
+
+<script>
+(function () {
+  const oc = window.oc = {};
+  oc.monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  oc.siteIndex = { 'Barents Sea': 0, 'North Sea': 1, 'East China Sea': 2, 'Hawaii (offshore)': 3, 'Florida Keys': 4 };
+  oc.stationIndex = { 'Main Hawaiian Islands': 3, 'Florida Keys': 4 };
+  oc.groupIndex = { Diatoms: 0, Dinoflagellates: 1, Haptophytes: 2, Cyanobacteria: 5 };
+  oc.warm = '#ec4647';
+  oc.cool = '#257de0';
+  oc.color = (i) => dash.colors[i % dash.colors.length];
+  oc.parseMonth = (s) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, 1));
+  oc.fmtMonth = d3.utcFormat('%b %Y');
+  oc.fmtChl = (v) => v == null ? '—' : v < 0.1 ? d3.format('.3f')(v) : v < 10 ? d3.format('.2f')(v) : d3.format('.1f')(v);
+  oc.fmtTick = (v) => v >= 1000 ? d3.format('~s')(v) : d3.format('~g')(v);
+  oc.isDark = () => {
+    const root = document.getElementById('dash-root') || document.body;
+    const c = d3.color(getComputedStyle(root).getPropertyValue('--color-bg').trim() || getComputedStyle(document.body).backgroundColor);
+    if (!c) return false;
+    const r = c.rgb();
+    return (0.2126 * r.r + 0.7152 * r.g + 0.0722 * r.b) / 255 < 0.5;
+  };
+  oc.ramp = (hue) => {
+    const light = hue === 'orange' ? ['#fde0cf', '#8a3a0e'] : ['#cce3fd', '#0e3d7e'];
+    const dark = hue === 'orange' ? ['#5a2a10', '#fbbf95'] : ['#173a6b', '#b6d5f8'];
+    const [a, b] = oc.isDark() ? dark : light;
+    return d3.interpolateLab(a, b);
+  };
+  oc.logTicks = (dom) => {
+    const c = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 1e3, 1e4, 1e5, 1e6];
+    return c.filter((v) => v >= dom[0] * 0.999 && v <= dom[1] * 1.001);
+  };
+
+  // Shows the right state for a chart; returns true when all its sources are ready.
+  oc.ready = (el, ids) => {
+    const st = ids.map((id) => dash.data(id).status);
+    if (st.every((s) => s === 'ok')) { el.classList.remove('dash-skeleton'); return true; }
+    if (st.includes('loading')) { el.replaceChildren(); el.classList.add('dash-skeleton'); return false; }
+    el.classList.remove('dash-skeleton');
+    if (st.includes('error') || st.includes('missing')) {
+      const p = document.createElement('p'); p.className = 'oc-err'; p.textContent = 'This chart could not load its data.';
+      el.replaceChildren(p);
+    } else el.textContent = '—';
+    return false;
+  };
+
+  oc.tip = (el) => {
+    el.style.position = 'relative';
+    const t = document.createElement('div');
+    t.className = 'oc-tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show(title, rows, x, y) {
+        t.replaceChildren();
+        const h = document.createElement('div'); h.className = 'oc-tip-title'; h.textContent = title; t.appendChild(h);
+        for (const r of rows) {
+          const d = document.createElement('div');
+          if (r.color) { const s = document.createElement('span'); s.className = 'oc-sw'; s.style.background = r.color; d.appendChild(s); }
+          d.appendChild(document.createTextNode(r.text)); t.appendChild(d);
+        }
+        t.hidden = false;
+        const W = el.clientWidth, tw = t.offsetWidth, th = t.offsetHeight;
+        let left = x + 14; if (left + tw > W) left = x - 14 - tw; if (left < 0) left = 0;
+        let top = y - th - 10; if (top < 0) top = y + 14;
+        t.style.left = left + 'px'; t.style.top = top + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  };
+
+  oc.measure = (svg, labels) => {
+    const g = svg.append('g').attr('class', 'oc-axis');
+    let w = 0;
+    for (const l of labels) {
+      const n = g.append('text').text(l).node();
+      w = Math.max(w, n.getComputedTextLength() || String(l).length * 7);
+    }
+    g.remove();
+    return w;
+  };
+
+  oc.svg = (el, H, aria) => {
+    el.replaceChildren();
+    const W = Math.max(240, el.clientWidth || 600);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', aria);
+    return { svg, W };
+  };
+
+  // Multi-series line chart with crosshair tooltip.
+  // o: {series:[{name,color,points:[{x,y}]}], xType:'time'|'num', yLog, yFmt, tipFmt, height, xDomain, yDomain, refs:[{y,label}], xTickFormat, xTickValues, tipTitle, aria}
+  oc.lineChart = (el, o) => {
+    const H = o.height || 220;
+    const { svg, W } = oc.svg(el, H, o.aria);
+    const ok = (p) => p.y != null && !isNaN(p.y) && (!o.yLog || p.y > 0);
+    const all = o.series.flatMap((s) => s.points.filter(ok));
+    if (!all.length) { el.textContent = '—'; return; }
+    let yd = o.yDomain || d3.extent(all, (p) => p.y);
+    if (o.refs) yd = [Math.min(yd[0], ...o.refs.map((r) => r.y)), Math.max(yd[1], ...o.refs.map((r) => r.y))];
+    if (!o.yLog && !o.yDomain && o.zero !== false) yd = [Math.min(0, yd[0]), yd[1]];
+    const y = (o.yLog ? d3.scaleLog() : d3.scaleLinear()).domain(yd);
+    if (!o.yLog) y.nice(); else y.domain([Math.min(yd[0], oc.logTicks([0, Infinity]).filter((t) => t <= yd[0]).pop() || yd[0]), oc.logTicks([0, Infinity]).find((t) => t >= yd[1]) || yd[1]]);
+    let yTicks = o.yLog ? oc.logTicks(y.domain()) : y.ticks(H < 180 ? 3 : 5);
+    if (o.yLog && yTicks.length > 6) yTicks = yTicks.filter((t) => /^(0\.0*)?[15]0*$/.test(String(t)));
+    const yFmt = o.yFmt || oc.fmtTick;
+    const lw = oc.measure(svg, yTicks.map(yFmt));
+    const m = { t: 10, r: o.right || 14, b: 24, l: Math.ceil(lw) + 10 };
+    y.range([H - m.b, m.t]);
+    const xd = o.xDomain || d3.extent(all, (p) => p.x);
+    const x = (o.xType === 'num' ? d3.scaleLinear() : d3.scaleUtc()).domain(xd).range([m.l, W - m.r]);
+    svg.append('g').attr('class', 'oc-gridl').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).tickValues(yTicks).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'oc-axis').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).tickValues(yTicks).tickFormat(yFmt).tickSize(0).tickPadding(6))
+      .call((g) => g.select('.domain').remove());
+    const xa = d3.axisBottom(x).tickSizeOuter(0);
+    if (o.xTickValues) xa.tickValues(o.xTickValues(W - m.l - m.r)); else xa.ticks(Math.max(2, Math.floor((W - m.l - m.r) / 90)));
+    if (o.xTickFormat) xa.tickFormat(o.xTickFormat);
+    svg.append('g').attr('class', 'oc-axis').attr('transform', `translate(0,${H - m.b})`).call(xa);
+    for (const r of o.refs || []) {
+      svg.append('line').attr('class', 'oc-ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(r.y)).attr('y2', y(r.y)).style('stroke', r.color || null);
+    }
+    const line = d3.line().defined(ok).x((p) => x(p.x)).y((p) => y(p.y));
+    svg.append('g').selectAll('path').data(o.series).join('path')
+      .attr('fill', 'none').attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round')
+      .attr('d', (s) => line(s.points)).style('stroke', (s) => s.color);
+    const tip = oc.tip(el);
+    const xs = Array.from(new Set(all.map((p) => +p.x))).sort((a, b) => a - b);
+    const cross = svg.append('line').attr('class', 'oc-ref').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
+    const dots = svg.append('g');
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev);
+        const xi = xs[d3.bisectCenter(xs, +x.invert(px))];
+        const cx = x(o.xType === 'num' ? xi : new Date(xi));
+        cross.attr('x1', cx).attr('x2', cx).style('opacity', 1);
+        const pts = [];
+        for (const s of o.series) { const p = s.points.find((q) => +q.x === xi); if (p && ok(p)) pts.push({ s, p }); }
+        pts.sort((a, b) => b.p.y - a.p.y);
+        dots.selectAll('circle').data(pts).join('circle').attr('r', 4)
+          .attr('cx', cx).attr('cy', (d) => y(d.p.y)).style('fill', (d) => d.s.color).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
+        const tf = o.tipFmt || yFmt;
+        tip.show(o.tipTitle ? o.tipTitle(xi) : oc.fmtMonth(new Date(xi)),
+          pts.map((d) => ({ color: o.series.length > 1 ? d.s.color : null, text: (o.series.length > 1 ? d.s.name + ': ' : '') + tf(d.p.y) })), cx, py);
+      })
+      .on('pointerleave', () => { tip.hide(); cross.style('opacity', 0); dots.selectAll('*').remove(); });
+  };
+
+  oc.roundTop = (x, y, w, h, r) => {
+    r = Math.max(0, Math.min(r, w / 2, h));
+    return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+  };
+
+  // Vertical bars with optional reference lines. o: {data:[{x,y}], color, refs, height, tipTitle, tipFmt, aria}
+  oc.barChart = (el, o) => {
+    const H = o.height || 220;
+    const { svg, W } = oc.svg(el, H, o.aria);
+    const ymax = Math.max(d3.max(o.data, (d) => d.y) || 0, ...(o.refs || []).map((r) => r.y));
+    const y = d3.scaleLinear().domain([0, ymax]).nice();
+    const yTicks = y.ticks(5);
+    const lw = oc.measure(svg, yTicks.map(oc.fmtTick));
+    const m = { t: 10, r: 14, b: 24, l: Math.ceil(lw) + 10 };
+    y.range([H - m.b, m.t]);
+    const x = d3.scaleBand().domain(o.data.map((d) => d.x)).range([m.l, W - m.r]).paddingInner(0.2);
+    svg.append('g').attr('class', 'oc-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'oc-axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickFormat(oc.fmtTick).tickSize(0).tickPadding(6)).call((g) => g.select('.domain').remove());
+    const every = (W - m.l - m.r) / o.data.length < 9 ? 10 : 5;
+    svg.append('g').attr('class', 'oc-axis').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).tickValues(o.data.map((d) => d.x).filter((v) => v % every === 0)).tickSizeOuter(0));
+    svg.append('g').selectAll('path').data(o.data.filter((d) => d.y > 0)).join('path')
+      .attr('d', (d) => oc.roundTop(x(d.x), y(d.y), x.bandwidth(), y(0) - y(d.y), 4)).style('fill', o.color);
+    for (const r of o.refs || []) {
+      svg.append('line').attr('class', 'oc-ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(r.y)).attr('y2', y(r.y));
+    }
+    const tip = oc.tip(el);
+    svg.append('g').selectAll('rect').data(o.data).join('rect')
+      .attr('x', (d) => x(d.x) - x.step() * 0.1).attr('width', x.step()).attr('y', m.t).attr('height', H - m.b - m.t).attr('fill', 'transparent')
+      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); tip.show(String(d.x), [{ text: o.tipFmt(d.y) }], px, py); })
+      .on('pointerleave', () => tip.hide());
+  };
+
+  // Horizontal bars with value labels. o: {data:[{label,value,color}], fmt, aria}
+  oc.hbarChart = (el, o) => {
+    const rowH = 26;
+    const H = o.data.length * rowH + 8;
+    const { svg, W } = oc.svg(el, H, o.aria);
+    const lw = oc.measure(svg, o.data.map((d) => d.label));
+    const vw = oc.measure(svg, o.data.map((d) => o.fmt(d.value)));
+    const m = { t: 4, r: Math.ceil(vw) + 10, b: 4, l: Math.min(Math.ceil(lw) + 10, W * 0.45) };
+    const x = d3.scaleLinear().domain([0, d3.max(o.data, (d) => d.value)]).range([0, W - m.l - m.r]);
+    const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    const row = g.selectAll('g').data(o.data).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`);
+    row.append('text').attr('class', 'oc-axis-label oc-vlabel').attr('x', -8).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').style('font-style', 'italic').text((d) => d.label);
+    row.append('path').attr('d', (d) => {
+      const w = Math.max(1, x(d.value)), h = rowH - 8, r = Math.min(4, w / 2);
+      return `M0,4H${w - r}Q${w},4 ${w},${4 + r}V${4 + h - r}Q${w},${4 + h} ${w - r},${4 + h}H0Z`;
+    }).style('fill', (d) => d.color);
+    row.append('text').attr('class', 'oc-vlabel').attr('x', (d) => x(d.value) + 6).attr('y', rowH / 2).attr('dy', '0.35em').text((d) => o.fmt(d.value));
+    const tip = oc.tip(el);
+    row.append('rect').attr('x', -m.l).attr('width', W).attr('height', rowH).attr('fill', 'transparent')
+      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); tip.show(d.label, [{ color: d.color, text: d.group + ': ' + o.fmt(d.value) + ' records' }], px, py); })
+      .on('pointerleave', () => tip.hide());
+  };
+
+  // Diverging monthly bars around zero. o: {points:[{x:Date,y}], aria}
+  oc.anomChart = (el, o) => {
+    const H = 200;
+    const { svg, W } = oc.svg(el, H, o.aria);
+    const ext = d3.max(o.points, (p) => Math.abs(p.y)) || 1;
+    const y = d3.scaleLinear().domain([-ext, ext]).nice();
+    const yTicks = y.ticks(4);
+    const fmt = (v) => (v > 0 ? '+' : '') + d3.format('~g')(v);
+    const lw = oc.measure(svg, yTicks.map(fmt));
+    const m = { t: 10, r: 14, b: 24, l: Math.ceil(lw) + 10 };
+    y.range([H - m.b, m.t]);
+    const x = d3.scaleUtc().domain([o.points[0].x, d3.utcMonth.offset(o.points[o.points.length - 1].x, 1)]).range([m.l, W - m.r]);
+    svg.append('g').attr('class', 'oc-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'oc-axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickFormat(fmt).tickSize(0).tickPadding(6)).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'oc-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / 80))).tickSizeOuter(0));
+    const bw = Math.max(1, (W - m.l - m.r) / o.points.length);
+    svg.append('g').selectAll('rect').data(o.points).join('rect')
+      .attr('x', (p) => x(p.x)).attr('width', bw)
+      .attr('y', (p) => y(Math.max(0, p.y))).attr('height', (p) => Math.abs(y(p.y) - y(0)))
+      .style('fill', (p) => (p.y >= 0 ? oc.warm : oc.cool));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    const tip = oc.tip(el);
+    const cross = svg.append('line').attr('class', 'oc-ref').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
+    const xs = o.points.map((p) => +p.x);
+    svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('height', H).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev);
+        const i = Math.max(0, d3.bisectRight(xs, +x.invert(px)) - 1);
+        const p = o.points[i]; const cx = x(p.x) + bw / 2;
+        cross.attr('x1', cx).attr('x2', cx).style('opacity', 1);
+        tip.show(oc.fmtMonth(p.x), [{ text: 'Anomaly: ' + (p.y > 0 ? '+' : '') + d3.format('.2f')(p.y) + ' °C' }, { text: 'Mean SST: ' + d3.format('.2f')(p.sst) + ' °C' }], cx, py);
+      })
+      .on('pointerleave', () => { tip.hide(); cross.style('opacity', 0); });
+  };
+
+  // Equirectangular grid map. o: {cells:[{lon0,lat0,lon1,lat1,v}], color, sites, tipTitle, tipText, aria}
+  oc.gridMap = (el, o) => {
+    const latMax = 90, latMin = -80;
+    const W0 = Math.max(240, el.clientWidth || 600);
+    const H = Math.round(W0 * (latMax - latMin) / 360);
+    const { svg, W } = oc.svg(el, H, o.aria);
+    const px = (lon) => (lon + 180) / 360 * W;
+    const py = (lat) => (latMax - lat) / (latMax - latMin) * H;
+    svg.append('rect').attr('width', W).attr('height', H).style('fill', 'none').style('stroke', 'var(--color-border-line)');
+    svg.append('g').selectAll('rect').data(o.cells).join('rect')
+      .attr('x', (c) => px(c.lon0)).attr('y', (c) => py(c.lat1))
+      .attr('width', (c) => Math.max(0.5, px(c.lon1) - px(c.lon0) - 0.5)).attr('height', (c) => Math.max(0.5, py(c.lat0) - py(c.lat1) - 0.5))
+      .style('fill', (c) => o.color(c.v));
+    svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', py(0)).attr('y2', py(0)).attr('class', 'oc-ref');
+    const sites = o.sites || [];
+    svg.append('g').selectAll('circle').data(sites).join('circle')
+      .attr('cx', (s) => px(s.lon)).attr('cy', (s) => py(s.lat)).attr('r', 4.5)
+      .style('fill', (s) => s.color).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
+    const tip = oc.tip(el);
+    svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx, my] = d3.pointer(ev);
+        const site = sites.find((s) => Math.hypot(px(s.lon) - mx, py(s.lat) - my) < 10);
+        if (site) { tip.show(site.name, [{ color: site.color, text: site.text }], mx, my); return; }
+        const lon = mx / W * 360 - 180, lat = latMax - my / H * (latMax - latMin);
+        const c = o.cells.find((q) => lon >= q.lon0 && lon < q.lon1 && lat >= q.lat0 && lat < q.lat1);
+        if (!c) { tip.hide(); return; }
+        tip.show(o.tipTitle(c), [{ text: o.tipText(c) }], mx, my);
+      })
+      .on('pointerleave', () => tip.hide());
+  };
+
+  // Horizontal gradient legend for a log color scale.
+  oc.colorLegend = (el, o) => {
+    const H = 40;
+    const { svg, W } = oc.svg(el, H, o.aria);
+    const w = Math.min(360, W - 20), x0 = 8;
+    const x = d3.scaleLog().domain(o.domain).range([x0, x0 + w]);
+    const id = 'g' + Math.random().toString(36).slice(2);
+    const grad = svg.append('defs').append('linearGradient').attr('id', id);
+    d3.range(0, 1.0001, 0.1).forEach((t) => grad.append('stop').attr('offset', t).attr('stop-color', o.interp(t)));
+    svg.append('rect').attr('x', x0).attr('y', 4).attr('width', w).attr('height', 10).attr('rx', 2).style('fill', `url(#${id})`);
+    let ticks = oc.logTicks(o.domain);
+    if (ticks.length > 6) ticks = ticks.filter((t) => /^1/.test(String(t)) || /^0\.0*1$/.test(String(t)));
+    svg.append('g').attr('class', 'oc-axis').attr('transform', 'translate(0,16)')
+      .call(d3.axisBottom(x).tickValues(ticks).tickFormat(o.fmt || oc.fmtTick).tickSize(3)).call((g) => g.select('.domain').remove());
+    svg.append('text').attr('class', 'oc-reflabel').attr('x', x0 + w + 8).attr('y', 13).text(o.unit);
+  };
+
+  // Legend swatches take the series colors.
+  for (const sw of document.querySelectorAll('[data-swatch]')) sw.style.background = oc.color(+sw.dataset.swatch);
+
+  // Site picker for the detail charts.
+  window.ocSite = 'Barents Sea';
+  for (const sel of document.querySelectorAll('#site-select')) {
+    sel.addEventListener('change', () => {
+      window.ocSite = sel.value;
+      ['site-chl', 'drv-chl', 'drv-no3', 'drv-o2'].forEach((n) => dash.draw(n));
+    });
+  }
+})();
+</script>
+
+<script>
+// Values worked out from the datasets (readers can open each in Sources).
+dash.calc('chl_clim', {
+  title: 'Average chlorophyll-a by calendar month',
+  description: 'Mean of the monthly model chlorophyll-a values 2003–2024 for each site and calendar month.',
+  inputs: ['cmems_sites'],
+  fn: (sites) => {
+    const acc = new Map();
+    for (const r of sites) {
+      if (r.chl == null) continue;
+      const mnum = +String(r.month).slice(5, 7);
+      const k = r.site + '|' + mnum;
+      const a = acc.get(k) || { site: r.site, month_num: mnum, sum: 0, n: 0 };
+      a.sum += +r.chl; a.n += 1; acc.set(k, a);
+    }
+    return [...acc.values()].map((a) => ({ site: a.site, month_num: a.month_num, chl_mean: Math.round(a.sum / a.n * 10000) / 10000 }));
+  }
+});
+
+dash.calc('headline', {
+  title: 'Headline chlorophyll-a figures',
+  description: 'Lowest and highest site median chlorophyll-a (2003–2024), and the site whose highest calendar-month average is the largest multiple of its lowest.',
+  inputs: ['cmems_sites', 'chl_clim'],
+  fn: (sites, clim) => {
+    const by = {};
+    for (const r of sites) if (r.chl != null) (by[r.site] = by[r.site] || []).push(+r.chl);
+    const med = Object.entries(by).map(([s, v]) => {
+      v.sort((a, b) => a - b); const n = v.length;
+      return { s, m: n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2 };
+    }).sort((a, b) => a.m - b.m);
+    const sw = {};
+    for (const r of clim) {
+      const a = sw[r.site] || (sw[r.site] = { max: -1, min: Infinity, peak: 0 });
+      if (r.chl_mean > a.max) { a.max = r.chl_mean; a.peak = r.month_num; }
+      if (r.chl_mean < a.min) a.min = r.chl_mean;
+    }
+    const best = Object.entries(sw).map(([s, a]) => ({ s, ratio: a.max / a.min, peak: a.peak })).sort((a, b) => b.ratio - a.ratio)[0];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    if (!med.length || !best) return [];
+    return [{
+      low_site: med[0].s, low_chl: Math.round(med[0].m * 1000) / 1000,
+      high_site: med[med.length - 1].s, high_chl: Math.round(med[med.length - 1].m * 100) / 100,
+      swing_site: best.s, swing_ratio: Math.round(best.ratio), peak_month: months[best.peak - 1]
+    }];
+  }
+});
+
+dash.calc('drivers_corr', {
+  title: 'Correlation of last month’s values with this month’s chlorophyll-a',
+  description: 'Pearson r between log10 chlorophyll-a in a month and the previous month’s log10 chlorophyll-a, nitrate and oxygen, 2015–2024, per site.',
+  inputs: ['cmems_sites'],
+  fn: (sites) => {
+    const pear = (a, b) => {
+      const n = a.length; if (n < 3) return null;
+      const ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n;
+      let sab = 0, saa = 0, sbb = 0;
+      for (let i = 0; i < n; i++) { const da = a[i] - ma, db = b[i] - mb; sab += da * db; saa += da * da; sbb += db * db; }
+      return Math.round(sab / Math.sqrt(saa * sbb) * 100) / 100;
+    };
+    const order = []; const by = {};
+    for (const r of sites) { if (!by[r.site]) { by[r.site] = []; order.push(r.site); } by[r.site].push(r); }
+    return order.map((site) => {
+      const rows = by[site].slice().sort((a, b) => String(a.month).localeCompare(String(b.month)));
+      const y = [], cp = [], np = [], op = [];
+      for (let i = 1; i < rows.length; i++) {
+        const cur = rows[i], prev = rows[i - 1];
+        if (String(cur.month) < '2015-02') continue;
+        if ([cur.chl, prev.chl, prev.no3, prev.o2].some((v) => v == null) || cur.chl <= 0 || prev.chl <= 0) continue;
+        y.push(Math.log10(cur.chl)); cp.push(Math.log10(prev.chl)); np.push(+prev.no3); op.push(+prev.o2);
+      }
+      return { site, r_chl_prev: pear(y, cp), r_no3_prev: pear(y, np), r_o2_prev: pear(y, op), n: y.length };
+    });
+  }
+});
+
+dash.calc('dhw_annual', {
+  title: 'Peak Degree Heating Weeks per year',
+  description: 'Highest monthly DHW value in each calendar year, per Coral Reef Watch station.',
+  inputs: ['crw_monthly'],
+  fn: (rows) => {
+    const acc = new Map();
+    for (const r of rows) {
+      const year = +String(r.month).slice(0, 4);
+      const k = r.station + '|' + year;
+      const v = +r.dhw_max;
+      const a = acc.get(k);
+      if (!a || v > a.dhw_max) acc.set(k, { station: r.station, year, dhw_max: v });
+    }
+    return [...acc.values()];
+  }
+});
+
+dash.calc('crw_peaks', {
+  title: 'Highest heat stress on record per station',
+  description: 'The year with the highest Degree Heating Weeks at each Coral Reef Watch station, 1985–2026.',
+  inputs: ['dhw_annual'],
+  fn: (annual) => {
+    const best = {};
+    for (const r of annual) if (!best[r.station] || r.dhw_max > best[r.station].dhw_max) best[r.station] = r;
+    return Object.values(best).map((r) => ({ station: r.station, year: r.year, dhw_max: r.dhw_max }));
+  }
+});
+</script>
+
+<script>
+// Drawings.
+(function () {
+  const oc = window.oc;
+
+  const findRow = (el, rows) => {
+    if (el.dataset.where) {
+      const [k, v] = el.dataset.where.split('=');
+      return rows.find((r) => String(r[k]) === decodeURIComponent(v));
+    }
+    return rows[+(el.dataset.row || 0)];
+  };
+  const textDraw = (name, fmt) => dash.draw(name, (el) => {
+    const d = dash.data(el.dataset.source);
+    if (d.status !== 'ok' || !Array.isArray(d.data)) {
+      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+      el.textContent = '—'; return;
+    }
+    el.classList.remove('dash-skeleton');
+    const row = findRow(el, d.data);
+    const v = row ? row[el.dataset.field] : null;
+    el.textContent = v == null ? '—' : fmt(v, el.dataset.field);
+  });
+
+  textDraw('hl', (v) => String(v));
+  textDraw('crw-peak', (v) => String(v));
+  textDraw('obis-num', (v) => d3.format(',')(v));
+
+  // --- Copernicus maps ---
+  const chlDomain = [0.03, 5];
+  const chlColor = () => { const s = d3.scaleSequentialLog(oc.ramp('blue')).domain(chlDomain).clamp(true); return (v) => s(Math.max(v, chlDomain[0])); };
+  const siteMarks = () => {
+    const d = dash.data('cmems_sites');
+    const seen = new Map();
+    for (const r of d.data) if (!seen.has(r.site)) seen.set(r.site, { name: r.site, lat: +r.lat, lon: +r.lon, color: oc.color(oc.siteIndex[r.site] ?? 0), text: `${Math.abs(r.lat)}°${r.lat >= 0 ? 'N' : 'S'}, ${Math.abs(r.lon)}°${r.lon >= 0 ? 'E' : 'W'}` });
+    return [...seen.values()];
+  };
+  const drawMap = (month, label) => (el) => {
+    if (!oc.ready(el, ['cmems_grid', 'cmems_sites'])) return;
+    const cells = dash.data('cmems_grid').data.filter((c) => c.month === month && c.chl != null)
+      .map((c) => ({ lon0: +c.lon - 4, lon1: +c.lon + 4, lat0: +c.lat - 4, lat1: +c.lat + 4, lat: +c.lat, lon: +c.lon, v: +c.chl }));
+    const color = chlColor();
+    oc.gridMap(el, {
+      cells, color, sites: siteMarks(),
+      aria: `Map of model surface chlorophyll-a in ${label}, sampled every 8 degrees.`,
+      tipTitle: (c) => `${Math.abs(c.lat)}°${c.lat >= 0 ? 'N' : 'S'}, ${Math.abs(c.lon)}°${c.lon >= 0 ? 'E' : 'W'} · ${label}`,
+      tipText: (c) => `Chlorophyll-a: ${oc.fmtChl(c.v)} mg/m³`
+    });
+  };
+  dash.draw('map-mar', drawMap('2024-03', 'March 2024'));
+  dash.draw('map-sep', drawMap('2024-09', 'September 2024'));
+  dash.draw('map-legend', (el) => {
+    if (!oc.ready(el, ['cmems_grid'])) return;
+    oc.colorLegend(el, { domain: chlDomain, interp: oc.ramp('blue'), unit: 'mg/m³', aria: 'Color scale for chlorophyll-a, 0.03 to 5 mg per cubic metre, log scale.' });
+  });
+
+  // --- Seasonal cycle ---
+  dash.draw('clim-chart', (el) => {
+    if (!oc.ready(el, ['chl_clim'])) return;
+    const rows = dash.data('chl_clim').data;
+    const names = Object.keys(oc.siteIndex);
+    const series = names.map((n) => ({
+      name: n, color: oc.color(oc.siteIndex[n]),
+      points: rows.filter((r) => r.site === n).sort((a, b) => a.month_num - b.month_num).map((r) => ({ x: r.month_num, y: r.chl_mean }))
+    })).filter((s) => s.points.length);
+    oc.lineChart(el, {
+      series, xType: 'num', yLog: true, height: 300, xDomain: [1, 12],
+      xTickValues: (w) => (w < 360 ? [1, 4, 7, 10] : d3.range(1, 13)), xTickFormat: (i) => oc.monthNames[i - 1],
+      tipTitle: (i) => oc.monthNames[i - 1] + ' average', tipFmt: (v) => oc.fmtChl(v) + ' mg/m³',
+      aria: 'Line chart of average chlorophyll-a by calendar month at five sites, log scale.'
+    });
+  });
+
+  // --- Site detail ---
+  const siteSeries = (field, from) => {
+    const rows = dash.data('cmems_sites').data.filter((r) => r.site === window.ocSite && String(r.month) >= from);
+    return rows.map((r) => ({ x: oc.parseMonth(String(r.month)), y: r[field] == null ? null : +r[field] }));
+  };
+  const siteColor = () => oc.color(oc.siteIndex[window.ocSite] ?? 0);
+  dash.draw('site-chl', (el) => {
+    if (!oc.ready(el, ['cmems_sites'])) return;
+    oc.lineChart(el, {
+      series: [{ name: window.ocSite, color: siteColor(), points: siteSeries('chl', '2003-01') }],
+      yLog: true, height: 220, tipFmt: (v) => 'Chlorophyll-a: ' + oc.fmtChl(v) + ' mg/m³',
+      aria: `Monthly chlorophyll-a at ${window.ocSite}, 2003 to 2024, log scale.`
+    });
+  });
+  const dom2015 = [new Date(Date.UTC(2015, 0, 1)), new Date(Date.UTC(2024, 11, 1))];
+  const drv = (name, field, label, unit, log) => dash.draw(name, (el) => {
+    if (!oc.ready(el, ['cmems_sites'])) return;
+    oc.lineChart(el, {
+      series: [{ name: window.ocSite, color: siteColor(), points: siteSeries(field, '2015-01') }],
+      yLog: log, zero: false, height: 140, xDomain: dom2015,
+      tipFmt: (v) => `${label}: ${field === 'chl' ? oc.fmtChl(v) : d3.format('.2f')(v)} ${unit}`,
+      aria: `Monthly ${label.toLowerCase()} at ${window.ocSite}, 2015 to 2024.`
+    });
+  });
+  drv('drv-chl', 'chl', 'Chlorophyll-a', 'mg/m³', true);
+  drv('drv-no3', 'no3', 'Nitrate', 'mmol/m³', false);
+  drv('drv-o2', 'o2', 'Oxygen', 'mmol/m³', false);
+
+  dash.draw('corr-table', (tb) => {
+    const d = dash.data('drivers_corr');
+    tb.replaceChildren();
+    if (d.status !== 'ok' || !Array.isArray(d.data)) return;
+    const f = (v) => (v == null ? '—' : d3.format('+.2f')(v).replace('+', v > 0 ? '+' : ''));
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      for (const [k, fmt] of [['site', String], ['r_chl_prev', f], ['r_no3_prev', f], ['r_o2_prev', f], ['n', String]]) {
+        const td = document.createElement('td'); td.textContent = fmt(r[k]); tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  });
+
+  // --- Coral Reef Watch ---
+  dash.draw('sst-clim', (el) => {
+    if (!oc.ready(el, ['crw_climatology'])) return;
+    const rows = dash.data('crw_climatology').data;
+    const stations = ['Main Hawaiian Islands', 'Florida Keys'];
+    const series = stations.map((s) => ({
+      name: s, color: oc.color(oc.stationIndex[s]),
+      points: rows.filter((r) => r.station === s).sort((a, b) => a.month_num - b.month_num).map((r) => ({ x: +r.month_num, y: +r.clim_sst }))
+    }));
+    const refs = stations.map((s) => { const r = rows.find((q) => q.station === s); return { y: +r.mmm, color: oc.color(oc.stationIndex[s]) }; });
+    oc.lineChart(el, {
+      series, refs, xType: 'num', zero: false, height: 220, xDomain: [1, 12],
+      xTickValues: (w) => (w < 360 ? [1, 4, 7, 10] : d3.range(1, 13)), xTickFormat: (i) => oc.monthNames[i - 1],
+      tipTitle: (i) => oc.monthNames[i - 1] + ' normal', tipFmt: (v) => d3.format('.2f')(v) + ' °C', yFmt: (v) => d3.format('~g')(v) + '°',
+      aria: 'Line chart of long-term monthly mean sea surface temperature at the two reef stations.'
+    });
+  });
+
+  dash.draw('anom', (el) => {
+    if (!oc.ready(el, ['crw_monthly'])) return;
+    const st = el.dataset.station;
+    const pts = dash.data('crw_monthly').data.filter((r) => r.station === st)
+      .map((r) => ({ x: oc.parseMonth(String(r.month)), y: +r.ssta, sst: +r.sst })).sort((a, b) => a.x - b.x);
+    if (!pts.length) { el.textContent = '—'; return; }
+    oc.anomChart(el, { points: pts, aria: `Monthly sea surface temperature anomaly at ${st}, 1985 to 2026.` });
+  });
+
+  dash.draw('dhw', (el) => {
+    if (!oc.ready(el, ['dhw_annual'])) return;
+    const st = el.dataset.station;
+    const data = dash.data('dhw_annual').data.filter((r) => r.station === st).map((r) => ({ x: +r.year, y: +r.dhw_max })).sort((a, b) => a.x - b.x);
+    oc.barChart(el, {
+      data, color: oc.color(oc.stationIndex[st]), refs: [{ y: 4 }, { y: 8 }],
+      tipFmt: (v) => 'Peak DHW: ' + d3.format('.1f')(v) + ' °C-weeks',
+      aria: `Bar chart of the highest Degree Heating Weeks reached each year at ${st}.`
+    });
+  });
+
+  // --- OBIS ---
+  dash.draw('obis-years', (el) => {
+    if (!oc.ready(el, ['obis_years'])) return;
+    const rows = dash.data('obis_years').data;
+    const series = Object.keys(oc.groupIndex).map((g) => ({
+      name: g, color: oc.color(oc.groupIndex[g]),
+      points: rows.filter((r) => r.group === g).map((r) => ({ x: +r.year, y: +r.records })).sort((a, b) => a.x - b.x)
+    }));
+    oc.lineChart(el, {
+      series, xType: 'num', height: 240, xDomain: [1950, 2025], xTickFormat: d3.format('d'),
+      tipTitle: (x) => String(x), tipFmt: (v) => d3.format(',')(v),
+      aria: 'Line chart of OBIS occurrence records per year for four phytoplankton groups, 1950 to 2025.'
+    });
+  });
+
+  const obisDomain = (rows) => [1, Math.pow(10, Math.ceil(Math.log10(d3.max(rows, (r) => +r.records) || 10)))];
+  dash.draw('obis-map', (el) => {
+    if (!oc.ready(el, ['obis_grid'])) return;
+    const rows = dash.data('obis_grid').data;
+    const dom = obisDomain(rows);
+    const s = d3.scaleSequentialLog(oc.ramp('orange')).domain(dom).clamp(true);
+    const cells = rows.map((r) => ({ lon0: +r.lon0, lon1: +r.lon1, lat0: +r.lat0, lat1: +r.lat1, v: +r.records }));
+    oc.gridMap(el, {
+      cells, color: (v) => s(Math.max(1, v)),
+      aria: 'Map of OBIS diatom and dinoflagellate records per grid cell, log color scale.',
+      tipTitle: (c) => `${c.lat0}° to ${c.lat1}° lat, ${c.lon0}° to ${c.lon1}° lon`,
+      tipText: (c) => d3.format(',')(c.v) + ' records'
+    });
+  });
+  dash.draw('obis-legend', (el) => {
+    if (!oc.ready(el, ['obis_grid'])) return;
+    oc.colorLegend(el, { domain: obisDomain(dash.data('obis_grid').data), interp: oc.ramp('orange'), unit: 'records', aria: 'Color scale for number of records per cell, log scale.' });
+  });
+
+  dash.draw('obis-species', (el) => {
+    if (!oc.ready(el, ['obis_species'])) return;
+    const data = dash.data('obis_species').data.map((r) => ({ label: r.species, value: +r.records, group: r.group, color: oc.color(oc.groupIndex[r.group] ?? 0) }))
+      .sort((a, b) => b.value - a.value);
+    oc.hbarChart(el, { data, fmt: (v) => d3.format('.3~s')(v), aria: 'Bar chart of the twelve most-recorded diatom and dinoflagellate species in OBIS.' });
+  });
+})();
+</script>
