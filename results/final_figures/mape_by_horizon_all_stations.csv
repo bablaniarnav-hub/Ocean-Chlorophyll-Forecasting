@@ -1,0 +1,73 @@
+horizon,approach,model,MAPE
+0,A: past chlorophyll,CatBoost,23.99
+0,A: past chlorophyll,Extra Trees,23.04
+0,A: past chlorophyll,LSTM,25.26
+0,A: past chlorophyll,LightGBM,23.36
+0,A: past chlorophyll,Random Forest,24.84
+0,A: past chlorophyll,XGBoost,24.13
+0,B: + environment,CatBoost,22.76
+0,B: + environment,Extra Trees,22.03
+0,B: + environment,LSTM,23.87
+0,B: + environment,LightGBM,25.01
+0,B: + environment,Random Forest,23.70
+0,B: + environment,XGBoost,22.95
+1,A: past chlorophyll,CatBoost,23.99
+1,A: past chlorophyll,Extra Trees,23.04
+1,A: past chlorophyll,LSTM,24.13
+1,A: past chlorophyll,LightGBM,23.36
+1,A: past chlorophyll,Random Forest,24.84
+1,A: past chlorophyll,XGBoost,24.13
+1,B: + environment,CatBoost,23.98
+1,B: + environment,Extra Trees,23.41
+1,B: + environment,LSTM,29.47
+1,B: + environment,LightGBM,24.68
+1,B: + environment,Random Forest,24.52
+1,B: + environment,XGBoost,24.71
+3,A: past chlorophyll,CatBoost,23.96
+3,A: past chlorophyll,Extra Trees,23.46
+3,A: past chlorophyll,LSTM,25.99
+3,A: past chlorophyll,LightGBM,23.53
+3,A: past chlorophyll,Random Forest,24.01
+3,A: past chlorophyll,XGBoost,23.93
+3,B: + environment,CatBoost,24.01
+3,B: + environment,Extra Trees,24.61
+3,B: + environment,LSTM,25.18
+3,B: + environment,LightGBM,25.90
+3,B: + environment,Random Forest,25.38
+3,B: + environment,XGBoost,24.19
+6,A: past chlorophyll,CatBoost,22.58
+6,A: past chlorophyll,Extra Trees,22.43
+6,A: past chlorophyll,LSTM,26.98
+6,A: past chlorophyll,LightGBM,23.63
+6,A: past chlorophyll,Random Forest,23.77
+6,A: past chlorophyll,XGBoost,23.11
+6,B: + environment,CatBoost,25.29
+6,B: + environment,Extra Trees,23.00
+6,B: + environment,LSTM,26.56
+6,B: + environment,LightGBM,24.34
+6,B: + environment,Random Forest,24.16
+6,B: + environment,XGBoost,23.66
+9,A: past chlorophyll,CatBoost,26.85
+9,A: past chlorophyll,Extra Trees,27.49
+9,A: past chlorophyll,LSTM,27.62
+9,A: past chlorophyll,LightGBM,30.43
+9,A: past chlorophyll,Random Forest,33.57
+9,A: past chlorophyll,XGBoost,30.55
+9,B: + environment,CatBoost,27.56
+9,B: + environment,Extra Trees,26.29
+9,B: + environment,LSTM,26.08
+9,B: + environment,LightGBM,27.02
+9,B: + environment,Random Forest,26.46
+9,B: + environment,XGBoost,27.08
+12,A: past chlorophyll,CatBoost,25.40
+12,A: past chlorophyll,Extra Trees,25.17
+12,A: past chlorophyll,LSTM,26.17
+12,A: past chlorophyll,LightGBM,26.50
+12,A: past chlorophyll,Random Forest,25.70
+12,A: past chlorophyll,XGBoost,25.29
+12,B: + environment,CatBoost,25.00
+12,B: + environment,Extra Trees,25.45
+12,B: + environment,LSTM,25.00
+12,B: + environment,LightGBM,25.31
+12,B: + environment,Random Forest,25.04
+12,B: + environment,XGBoost,26.08

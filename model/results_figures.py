@@ -160,8 +160,43 @@ def r2_by_horizon():
     save(fig, "r2_by_horizon")
 
 
-for h in H:
-    for ap in (A, B):
-        timeseries(h, ap)
-    best_model_bars(h)
-r2_by_horizon()
+# ---------------------------------------------------------------- D: same layout as C, but MAPE (lower = better)
+def mape_by_horizon():
+    mape = pred.groupby(["horizon", "approach", "model"]).apply(
+        lambda g: float(np.mean(np.abs(g.predicted - g.observed) / g.observed) * 100),
+        include_groups=False).rename("MAPE").reset_index()
+    mape.to_csv(OUT / "mape_by_horizon_all_stations.csv", index=False, float_format="%.2f")
+    fig, axes = plt.subplots(2, 1, figsize=(13, 9.5), sharex=True, sharey=True)
+    x = np.arange(len(H))
+    bw = 0.8 / len(MODELS)
+    for ax, ap in zip(axes, [A, B]):
+        for i, m in enumerate(MODELS):
+            v = mape[(mape.approach == ap) & (mape.model == m)].set_index("horizon").reindex(H).MAPE
+            ax.bar(x - 0.4 + bw * (i + 0.5), v, bw * 0.9, color=MCOL[m], label=m,
+                   hatch="///" if m == "LSTM" else None, edgecolor="white" if m == "LSTM" else None, lw=0)
+        ax.set_title(AP_LABEL[ap], loc="left", fontweight="bold", fontsize=13.5, color=AP_COL[ap])
+        ax.set_ylabel("MAPE (%, all 5 stations)")
+        ax.grid(axis="y", alpha=0.3); ax.axhline(0, color="#888", lw=0.9)
+        ax.set_ylim(0, 35)
+    axes[1].set_xticks(x); axes[1].set_xticklabels([HL[h] for h in H], fontsize=11)
+    axes[1].set_xlabel("Forecast horizon (how far ahead)")
+    axes[0].legend(ncol=6, fontsize=10, loc="lower left", bbox_to_anchor=(0, 1.1), frameon=False)
+    fig.suptitle("MAPE of every model at each forecast horizon (2020–2024 test data)", x=0.125, y=0.995,
+                 ha="left", fontsize=15, fontweight="bold", color=INK)
+    fig.text(0.125, 0.01, "MAPE = mean absolute percentage error: the average size of a forecast's mistake as a "
+             "percentage of the observed chlorophyll.\nLower is better. Calculated over all test months at all "
+             "five stations.", fontsize=9, color=MUTED)
+    save(fig, "mape_by_horizon")
+
+
+if __name__ == "__main__":
+    import sys
+    if "--mape-only" in sys.argv:
+        mape_by_horizon()
+    else:
+        for h in H:
+            for ap in (A, B):
+                timeseries(h, ap)
+            best_model_bars(h)
+        r2_by_horizon()
+        mape_by_horizon()

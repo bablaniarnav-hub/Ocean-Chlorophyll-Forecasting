@@ -255,22 +255,23 @@ def overall_scores():
 pred, feat = load_predictions(), load_features()
 sel = pd.read_csv(TREES / "selected_models.csv")
 ss, ov = site_scores(), overall_scores()
-# primary measure: R² calculated within each site, then averaged over the five sites
-ss_mean = ss.groupby(["horizon", "approach", "model"])[["R²", "MAPE (%)"]].mean().reset_index()
+# primary measure: MAPE over every test month at all five sites (lower is better);
+# R² (calculated within each site, then averaged) is shown alongside
+ss_mean = ss.groupby(["horizon", "approach", "model"])[["R²"]].mean().reset_index()
 ss_mean = ss_mean.merge(ov[["horizon", "approach", "model", "R²", "MAPE (%)"]]
                         .rename(columns={"R²": "R2_pooled", "MAPE (%)": "MAPE_all"}),
                         on=["horizon", "approach", "model"])
 
 ai = ss_mean[ss_mean.model != BASELINE]
-best = ai.loc[ai["R²"].idxmax()]
-base_r2 = ss_mean[(ss_mean.model == BASELINE) & (ss_mean.approach == A)].set_index("horizon")["R²"]
-best_by_h = ai.groupby("horizon")["R²"].max()
-beat = ai.assign(b=ai.horizon.map(base_r2)).eval("`R²` > b")
-h_beat = int((best_by_h > base_r2.reindex(best_by_h.index)).sum())
-pooled_best = ov[ov.model != BASELINE]["R²"].max()
+best = ai.loc[ai["MAPE_all"].idxmin()]
+base_mape = ss_mean[(ss_mean.model == BASELINE) & (ss_mean.approach == A)].set_index("horizon")["MAPE_all"]
+best_by_h = ai.groupby("horizon")["MAPE_all"].min()
+beat = ai.assign(b=ai.horizon.map(base_mape)).eval("MAPE_all < b")
+h_beat = int((best_by_h < base_mape.reindex(best_by_h.index)).sum())
+site_low = ss[ss.model != BASELINE].groupby("site")["MAPE (%)"].min()
 site_best = ss[ss.model != BASELINE].groupby("site")["R²"].max()
-lstm_ab = ss_mean[ss_mean.model == "LSTM"].pivot(index="horizon", columns="approach", values="R²")
-lstm_wins = int((lstm_ab[B] > lstm_ab[A]).sum())
+lstm_ab = ss_mean[ss_mean.model == "LSTM"].pivot(index="horizon", columns="approach", values="MAPE_all")
+lstm_wins = int((lstm_ab[B] < lstm_ab[A]).sum())
 
 # ---------------------------------------------------------------- sidebar navigation
 with st.sidebar:
@@ -295,9 +296,9 @@ def footer():
     </div>""", unsafe_allow_html=True)
 
 
-R2_NOTE = ("R² is the share of the month-to-month rise and fall in chlorophyll that a model explains: 1 is "
-           "perfect and 0 is no better than always predicting the site's average. It is calculated within each "
-           "site and averaged, so it is not inflated by the large differences between sites.")
+MAPE_NOTE = ("Average error (MAPE) is the typical size of a forecast's mistake as a percentage of the chlorophyll "
+             "the satellite measured, so lower is better. R² (shown second) is the share of the month-to-month rise "
+             "and fall that a model explains, calculated within each site and averaged.")
 
 # ================================================================ OVERVIEW
 if page == "Overview":
@@ -313,14 +314,14 @@ if page == "Overview":
       chlorophyll-a more accurate than using past chlorophyll alone?</div></div>
     </div>
     <div class="stats">
-      <div class="stat"><div class="n">{best['R²']:.2f}</div><div class="l">Best mean R² within sites</div>
+      <div class="stat"><div class="n">{best.MAPE_all:.1f}%</div><div class="l">Lowest average error</div>
         <div class="s">{best.model}, {HL[int(best.horizon)].lower()}, approach {best.approach[0]}</div></div>
-      <div class="stat"><div class="n">{site_best.max():.2f}</div><div class="l">Highest R² at a single site</div>
-        <div class="s">{SITES[site_best.idxmax()][0]}, the most predictable bloom</div></div>
-      <div class="stat"><div class="n">{pooled_best:.2f}</div><div class="l">R² with all sites pooled</div>
-        <div class="s">Higher because the sites differ so much from each other</div></div>
-      <div class="stat"><div class="n">{h_beat}/6</div><div class="l">Horizons beating the baseline</div>
-        <div class="s">Best model's R² vs. the long-term monthly average</div></div>
+      <div class="stat"><div class="n">{best_by_h[12]:.1f}%</div><div class="l">Average error 12 months ahead</div>
+        <div class="s">Best model, compared with {base_mape[12]:.1f}% for the seasonal average</div></div>
+      <div class="stat"><div class="n">{site_low.min():.1f}%</div><div class="l">Lowest error at a single site</div>
+        <div class="s">{SITES[site_low.idxmin()][0]}, where chlorophyll changes least</div></div>
+      <div class="stat"><div class="n">{int(beat.sum())}/{len(beat)}</div><div class="l">Runs beating the baseline</div>
+        <div class="s">Lower error than the long-term monthly average</div></div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -392,8 +393,8 @@ elif page == "Forecasts":
             .set_index("model").reindex(chosen)
         cells = "".join(
             f"<div class='m'><div class='name'><span class='sw' style='background:{MCOL[m]}'></span>{m}</div>"
-            f"<div class='v'>{t.loc[m, 'R²']:.2f}<small>R²</small></div><div class='s'>Average error "
-            f"{t.loc[m, 'MAPE (%)']:.1f}% · {int(t.loc[m, 'Test months'])} test months</div></div>" for m in chosen)
+            f"<div class='v'>{t.loc[m, 'MAPE (%)']:.1f}%<small>average error</small></div><div class='s'>R² "
+            f"{t.loc[m, 'R²']:.2f} · {int(t.loc[m, 'Test months'])} test months</div></div>" for m in chosen)
         st.markdown(f"<div class='subhead'>Accuracy at {SITES[site][0]}, {HL[h].lower()} ahead</div>"
                     f"<div class='metricrow'>{cells}</div>", unsafe_allow_html=True)
         gap()
@@ -414,14 +415,13 @@ elif page == "Forecasts":
         strokeWidth=2.8, point=alt.OverlayMarkDef(size=34, filled=True))
     show(alt.layer(lines, obs_line).interactive(bind_y=False), height=520)
     note("Breaks in a line are months without a satellite value or without the earlier data a forecast needs "
-         "(for example the Barents Sea polar night). Scroll to zoom along the time axis. " + R2_NOTE.split(":")[0]
-         + ": 1 is perfect and 0 is no better than always predicting the site's average.")
+         "(for example the Barents Sea polar night). Scroll to zoom along the time axis. " + MAPE_NOTE)
     footer()
 
 # ================================================================ RESULTS
 elif page == "Results":
     pagehead("Results", "Model comparison and findings",
-             "All scores are for 2020–2024, years the models never saw during training. " + R2_NOTE)
+             "All scores are for 2020–2024, years the models never saw during training. " + MAPE_NOTE)
     st.markdown("<div class='answer'><div class='k'>Answer to the research question</div>"
                 "<div class='v'>Partly. Environmental data improved estimates of the current month, forecasts in "
                 "the North Sea, and the LSTM network. For tree models forecasting months ahead, past chlorophyll "
@@ -429,32 +429,33 @@ elif page == "Results":
                 "information.</div></div>", unsafe_allow_html=True)
 
     section("Ranking", "Which model is most accurate?",
-            "Models ranked by mean R² within sites for the selected forecast horizon and inputs.")
+            "Models ranked by average error (lowest first) for the selected forecast horizon and inputs.")
     c1, c2 = st.columns([1.4, 1], gap="large")
     hb = c1.select_slider("Forecast horizon", options=list(HL), value=1, format_func=lambda v: HL[v], key="hb")
     apb = c2.radio("Inputs", [A, B], format_func=lambda v: AP_LABEL[v], index=1, key="apb", horizontal=True)
-    lb = ss_mean[(ss_mean.horizon == hb) & (ss_mean.approach == apb)].sort_values("R²", ascending=False) \
+    lb = ss_mean[(ss_mean.horizon == hb) & (ss_mean.approach == apb)].sort_values("MAPE_all") \
         .reset_index(drop=True)
     lb.insert(0, "Rank", range(1, len(lb) + 1))
     lb["Type"] = lb.model.map(MTYPE)
     st.dataframe(
-        lb[["Rank", "model", "Type", "R²", "R2_pooled", "MAPE_all"]].rename(
-            columns={"model": "Model", "R²": "Mean R² within sites", "R2_pooled": "R², all sites pooled",
-                     "MAPE_all": "Average error"}),
+        lb[["Rank", "model", "Type", "MAPE_all", "R²", "R2_pooled"]].rename(
+            columns={"model": "Model", "MAPE_all": "Average error (MAPE)", "R²": "Mean R² within sites",
+                     "R2_pooled": "R², all sites pooled"}),
         hide_index=True, width="stretch", row_height=44,
         column_config={
             "Rank": st.column_config.NumberColumn(width="small"),
-            "Mean R² within sites": st.column_config.ProgressColumn(format="%.2f", min_value=0, max_value=1,
+            "Average error (MAPE)": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=35,
                                                                     width="large"),
-            "R², all sites pooled": st.column_config.NumberColumn(format="%.3f"),
-            "Average error": st.column_config.NumberColumn(format="%.1f%%")})
+            "Mean R² within sites": st.column_config.NumberColumn(format="%.2f"),
+            "R², all sites pooled": st.column_config.NumberColumn(format="%.3f")})
+    note("Shorter bars are better: a smaller average error.")
 
     gap()
     section("Forecast horizon", "Accuracy at every horizon",
-            "Mean R² within sites for every model, from the current month to 12 months ahead.")
+            "Average error of every model, from the current month to 12 months ahead. Lower is better.")
     s = ss_mean[ss_mean.model.isin(MODELS + [BASELINE])].assign(
         Horizon=lambda x: x.horizon.map(HL), Inputs=lambda x: x.approach.map(AP_LABEL))
-    ydom = [min(0, float(s["R²"].min())), float(s["R²"].max()) * 1.1]
+    ydom = [0, float(s["MAPE_all"].max()) * 1.08]
     cols = st.columns(2, gap="large")
     for col, ap_ in zip(cols, (A, B)):
         with col:
@@ -462,20 +463,21 @@ elif page == "Results":
             bars = alt.Chart(s[s.approach == ap_]).mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
                 x=alt.X("Horizon:N", sort=list(HL.values()), title=None, axis=alt.Axis(labelAngle=0, labelFontSize=12.5)),
                 xOffset=alt.XOffset("model:N", sort=MODELS + [BASELINE]),
-                y=alt.Y("R²:Q", title="Mean R² within sites", scale=alt.Scale(domain=ydom)),
+                y=alt.Y("MAPE_all:Q", title="Average error (%)", scale=alt.Scale(domain=ydom)),
                 color=alt.Color("model:N", title=None, sort=MODELS + [BASELINE],
                                 scale=alt.Scale(domain=MODELS + [BASELINE],
                                                 range=[MCOL[m] for m in MODELS + [BASELINE]]),
                                 legend=alt.Legend(orient="top", direction="horizontal", columns=3,
                                                   labelFontSize=13.5, columnPadding=18)),
                 tooltip=[alt.Tooltip("model:N", title="Model"), "Horizon:N", "Inputs:N",
-                         alt.Tooltip("R²:Q", format=".3f"), alt.Tooltip("MAPE_all:Q", title="Average error (%)",
-                                                                       format=".1f")])
+                         alt.Tooltip("MAPE_all:Q", title="Average error (%)", format=".1f"),
+                         alt.Tooltip("R²:Q", title="Mean R² within sites", format=".2f")])
             show(bars, height=340)
 
     gap()
     section("Research question by site", "Does environmental data help at each site?",
-            "R² of the best model for each approach, chosen on the 2015–2019 validation years before testing.")
+            "Average error of the best model for each approach, chosen on the 2015–2019 validation years before "
+            "testing. Lower is better.")
     h2 = st.select_slider("Forecast horizon", options=list(HL), value=0, format_func=lambda v: HL[v], key="h_ab")
     rows = []
     for ap_ in (A, B):
@@ -488,30 +490,30 @@ elif page == "Results":
                       axis=alt.Axis(labelAngle=0, labelFontSize=14.5)),
               xOffset=alt.XOffset("Inputs:N", sort=list(AP_LABEL.values())))
     ab_chart = alt.Chart(ab).mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
-        **xs, y=alt.Y("R²:Q", title="R² at the site"),
+        **xs, y=alt.Y("MAPE (%):Q", title="Average error at the site (%)"),
         color=alt.Color("Inputs:N", title=None, sort=list(AP_LABEL.values()), legend=alt.Legend(orient="top"),
                         scale=alt.Scale(domain=list(AP_COL), range=list(AP_COL.values()))),
-        tooltip=["Site:N", "Inputs:N", "Model:N", alt.Tooltip("R²:Q", format=".2f"),
-                 alt.Tooltip("MAPE (%):Q", title="Average error (%)", format=".1f")])
-    labels = alt.Chart(ab).transform_calculate(ly="max(datum['R²'], 0)").mark_text(
-        dy=-9, fontSize=14, color=BODY, font=SANS).encode(**xs, y="ly:Q", text=alt.Text("R²:Q", format=".2f"))
+        tooltip=["Site:N", "Inputs:N", "Model:N", alt.Tooltip("MAPE (%):Q", title="Average error (%)", format=".1f"),
+                 alt.Tooltip("R²:Q", format=".2f")])
+    labels = alt.Chart(ab).mark_text(dy=-9, fontSize=14, color=BODY, font=SANS).encode(
+        **xs, y="MAPE (%):Q", text=alt.Text("MAPE (%):Q", format=".1f"))
     show(alt.layer(ab_chart, labels), height=380)
 
     gap()
     section("Findings", "Key findings")
     f = [("01", "Machine learning beats the seasonal baseline",
-          f"The best model had a higher mean R² than the long-term monthly average at {h_beat} of 6 horizons, and "
-          f"{int(beat.sum())} of {len(beat)} model runs beat it."),
+          f"The best model had a lower average error than the long-term monthly average at {h_beat} of 6 horizons, "
+          f"and {int(beat.sum())} of {len(beat)} model runs beat it."),
          ("02", "Tree ensembles outperform the neural network",
-          "With about 750 training rows, tree models (Extra Trees in particular) usually reached a higher R² than "
-          "the LSTM, consistent with benchmark studies on tabular data."),
+          f"With about 750 training rows, tree models (Extra Trees in particular) usually made smaller errors than "
+          f"the LSTM: {best_by_h.min():.1f}–{best_by_h.max():.1f}% for the best model at each horizon."),
          ("03", "Environmental data helps the LSTM most",
-          f"Adding environmental data raised the LSTM's R² at {lstm_wins} of 6 horizons, suggesting that sequence "
-          "models make better use of the ocean's history."),
+          f"Adding environmental data lowered the LSTM's error at {lstm_wins} of 6 horizons, suggesting that "
+          "sequence models make better use of the ocean's history."),
          ("04", "Skill depends strongly on location",
-          f"The North Sea was most predictable (R² up to {site_best['northsea']:.2f}), while the Barents Sea was "
-          "hardest because of long polar-night gaps. Pooling all sites gives R² above 0.9 only because the sites "
-          "differ so much.")]
+          f"Errors were smallest off Hawaii ({site_low['hawaii']:.1f}%), where chlorophyll barely changes. The North "
+          f"Sea's bloom was the most predictable (R² up to {site_best['northsea']:.2f}), while the Barents Sea was "
+          "hardest because of long polar-night gaps.")]
     for c, (n, t_, p) in zip(st.columns(4, gap="large"), f):
         c.markdown(f"<div class='step'><div class='num'>{n}</div><h4>{t_}</h4><p>{p}</p></div>",
                    unsafe_allow_html=True)
@@ -521,18 +523,18 @@ elif page == "Results":
     with c1:
         section("Accuracy over time", "Best model compared with the seasonal baseline")
         hz = pd.DataFrame({"Horizon": [HL[i] for i in best_by_h.index], "Best model": best_by_h.values,
-                           BASELINE: base_r2.reindex(best_by_h.index).values}).melt(
-            "Horizon", var_name="Series", value_name="R²")
+                           BASELINE: base_mape.reindex(best_by_h.index).values}).melt(
+            "Horizon", var_name="Series", value_name="MAPE")
         enc = alt.Chart(hz).encode(
             x=alt.X("Horizon:N", sort=list(HL.values()), title=None, axis=alt.Axis(labelAngle=0)),
             xOffset=alt.XOffset("Series:N", sort=["Best model", BASELINE]),
-            y=alt.Y("R²:Q", title="Mean R² within sites"),
-            tooltip=["Horizon:N", "Series:N", alt.Tooltip("R²:Q", format=".2f")])
+            y=alt.Y("MAPE:Q", title="Average error (%), lower is better"),
+            tooltip=["Horizon:N", "Series:N", alt.Tooltip("MAPE:Q", title="Average error (%)", format=".1f")])
         bars = enc.mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
             color=alt.Color("Series:N", title=None, sort=["Best model", BASELINE], legend=alt.Legend(orient="top"),
                             scale=alt.Scale(domain=["Best model", BASELINE], range=[ACCENT, "#cfd5dc"])))
         show(alt.layer(bars, enc.mark_text(dy=-9, fontSize=13.5, color=BODY, font=SANS).encode(
-            text=alt.Text("R²:Q", format=".2f"))), height=340)
+            text=alt.Text("MAPE:Q", format=".1f"))), height=340)
     with c2:
         section("Context", "Limitations and next steps")
         st.markdown("<div class='subhead'>Limitations</div>", unsafe_allow_html=True)
@@ -611,8 +613,8 @@ tuned with Bayesian optimisation (Optuna) on five yearly validation folds, 2015�
 
 ### Evaluation
 Data were split by time: training on 2003–2019 and a single test on 2020–2024. All models are scored on the same
-test months. The primary measure is **R²**, calculated within each site and averaged; average percentage error
-(MAPE) is reported alongside. Every model is compared with a long-term monthly average baseline.
+test months. The primary measure is the **mean absolute percentage error (MAPE)**, the average size of a
+forecast's mistake; R², calculated within each site and averaged, is reported alongside. Every model is compared with a long-term monthly average baseline.
 </div>""", unsafe_allow_html=True)
 
     gap()
